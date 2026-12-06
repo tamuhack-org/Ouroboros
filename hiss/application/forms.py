@@ -59,20 +59,20 @@ class InitialRegistrationForm(forms.ModelForm):
         self.fields["agree_to_photos"].label = photo_agreement
 
         self.fields["agree_to_coc"].label = format_html(
-            'I agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>',
-            "https://static.mlh.io/docs/mlh-code-of-conduct.pdf",
+            'I have read and agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>.',
+            "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md",
         )
 
-        mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
+        mlh_newsletter = "I authorize MLH + DEV to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
 
         self.fields["agree_to_mlh_stuff"].label = format_html(
-            "I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, "
-            'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
+            "I authorize you to share my application/registration information with Major League Hacking for event administration, ranking, and administration "
+            "(including the creation of linked accounts on MLH and DEV (dev.to)) "
+            'in line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
             'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
-            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
-            settings.ORGANIZER_NAME,
+            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>.',
             "https://mlh.io/privacy",
-            "https://github.com/MLH/mlh-policies/tree/master/contest-terms.md",
+            "https://github.com/MLH/mlh-policies/blob/main/contest-terms.md",
             "https://mlh.io/privacy",
         )
         self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
@@ -310,20 +310,20 @@ class ApplicationModelForm(forms.ModelForm):
         self.fields["agree_to_photos"].label = photo_agreement
 
         self.fields["agree_to_coc"].label = format_html(
-            'I agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>',
-            "https://static.mlh.io/docs/mlh-code-of-conduct.pdf",
+            'I have read and agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>.',
+            "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md",
         )
 
-        mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
+        mlh_newsletter = "I authorize MLH + DEV to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
 
         self.fields["agree_to_mlh_stuff"].label = format_html(
-            "I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, "
-            'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
+            "I authorize you to share my application/registration information with Major League Hacking for event administration, ranking, and administration "
+            "(including the creation of linked accounts on MLH and DEV (dev.to)) "
+            'in line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
             'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
-            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
-            settings.ORGANIZER_NAME,
+            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>.',
             "https://mlh.io/privacy",
-            "https://github.com/MLH/mlh-policies/tree/master/contest-terms.md",
+            "https://github.com/MLH/mlh-policies/blob/main/contest-terms.md",
             "https://mlh.io/privacy",
         )
         self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
