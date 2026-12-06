@@ -23,7 +23,7 @@ EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 APPLE_WALLET_S3_BUCKET_URL = "https://th27-apple-wallet-passes.s3.amazonaws.com"
 
 # Miscellaneous Application Question
-MISC_SHORT_ANSWER_ENABLED = True
-MISC_SHORT_ANSWER_PROMPT = "If you were a sea creature, what sea creature would you be and why? (Keep it brief, like 1 sentence is fine)"
+MISC_SHORT_ANSWER_ENABLED = False
+MISC_SHORT_ANSWER_PROMPT = "Fill me in" # if you get here please set enabled to True
 MISC_SHORT_ANSWER_MAX_LENGTH = 500
 MISC_SHORT_ANSWER_REQUIRED = True
