@@ -49,6 +49,9 @@ STORAGES = {
             "file_overwrite": False,
             "signature_version": "s3v4",
             "region_name": "us-east-2",
+            # Use the regional endpoint (bucket.s3.us-east-2.amazonaws.com). The global
+            # endpoint rejects us-east-2 SigV4 presigned URLs for newer buckets.
+            "addressing_style": "virtual",
         },
     },
     "staticfiles": {
@@ -57,7 +60,9 @@ STORAGES = {
 }
 AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
 AWS_LOCATION = "resumes"
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com/{AWS_LOCATION}/"
+MEDIA_URL = (
+    f"https://{AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{AWS_LOCATION}/"
+)
 
 logger.info(f"S3 bucket configured: {AWS_STORAGE_BUCKET_NAME}")
 logger.info(
