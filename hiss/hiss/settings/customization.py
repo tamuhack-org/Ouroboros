@@ -23,7 +23,7 @@ EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 APPLE_WALLET_S3_BUCKET_URL = "https://th27-apple-wallet-passes.s3.amazonaws.com"
 
 # Miscellaneous Application Question
-MISC_SHORT_ANSWER_ENABLED = False
-MISC_SHORT_ANSWER_PROMPT = "Fill me in" # if you get here please set enabled to True
+MISC_SHORT_ANSWER_ENABLED = True
+MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?" # if you get here please set enabled to True
 MISC_SHORT_ANSWER_MAX_LENGTH = 500
 MISC_SHORT_ANSWER_REQUIRED = True
