@@ -239,11 +239,10 @@ class Application(models.Model):
         choices=AGREE_DISAGREE, null=True, default=None, blank=True
     )
     is_adult = models.BooleanField(
-        "Please confirm you are 18 or older OR you are under 18 and are a current student at TAMU.",
+        "Please confirm you are 18 or older OR you are under 18 and are a current college student.",
         choices=AGREE,
         default=None,
-        help_text="Please note that applicants under 18 must prove that they are a current student at Texas "
-        "A&M.",
+        help_text="Please note that applicants under 18 must prove that they are a current college student with a student ID.",
         blank=True,
         null=True,
     )
