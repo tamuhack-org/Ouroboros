@@ -60,23 +60,25 @@ class InitialRegistrationForm(forms.ModelForm):
 
         self.fields["agree_to_coc"].label = format_html(
             'I agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>',
-            'https://static.mlh.io/docs/mlh-code-of-conduct.pdf'
+            "https://static.mlh.io/docs/mlh-code-of-conduct.pdf",
         )
 
-        # mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
-        #
-        # self.fields["agree_to_mlh_stuff"].label = format_html(
-        #     'I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, '
-        #     'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
-        #     'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
-        #     'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
-        #     settings.ORGANIZER_NAME,
-        #     'https://mlh.io/privacy',
-        #     'https://github.com/MLH/mlh-policies/tree/master/contest-terms.md',
-        #     'https://mlh.io/privacy'
-        # )
-        # self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
-        self.fields["is_adult"].label = "Please confirm you are 18 or older OR you are under 18 and are a current student at TAMU."
+        mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
+
+        self.fields["agree_to_mlh_stuff"].label = format_html(
+            "I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, "
+            'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
+            'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
+            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
+            settings.ORGANIZER_NAME,
+            "https://mlh.io/privacy",
+            "https://github.com/MLH/mlh-policies/tree/master/contest-terms.md",
+            "https://mlh.io/privacy",
+        )
+        self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
+        self.fields[
+            "is_adult"
+        ].label = "Please confirm you are 18 or older OR you are under 18 and are a current student at TAMU."
 
         # Mark other optional fields
         self.fields["extra_links"].label = (
@@ -146,8 +148,8 @@ class InitialRegistrationForm(forms.ModelForm):
         widgets = {
             "is_adult": forms.CheckboxInput,
             "agree_to_coc": forms.CheckboxInput,
-            # "agree_to_mlh_stuff": forms.CheckboxInput,
-            # "signup_to_mlh_newsletter": forms.CheckboxInput,
+            "agree_to_mlh_stuff": forms.CheckboxInput,
+            "signup_to_mlh_newsletter": forms.CheckboxInput,
             "agree_to_photos": forms.CheckboxInput,
             "tamu_email": forms.EmailInput(attrs={"placeholder": "netid@tamu.edu"}),
             "extra_links": forms.TextInput(
@@ -183,8 +185,8 @@ class InitialRegistrationForm(forms.ModelForm):
             "misc_short_answer",
             "agree_to_photos",
             "agree_to_coc",
-            # "agree_to_mlh_stuff",
-            # "signup_to_mlh_newsletter",
+            "agree_to_mlh_stuff",
+            "signup_to_mlh_newsletter",
             "is_adult",
         ]
 
@@ -309,24 +311,26 @@ class ApplicationModelForm(forms.ModelForm):
 
         self.fields["agree_to_coc"].label = format_html(
             'I agree to the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>',
-            'https://static.mlh.io/docs/mlh-code-of-conduct.pdf'
+            "https://static.mlh.io/docs/mlh-code-of-conduct.pdf",
         )
 
-        # mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
-        #
-        # self.fields["agree_to_mlh_stuff"].label = format_html(
-        #     'I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, '
-        #     'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
-        #     'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
-        #     'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
-        #     settings.ORGANIZER_NAME,
-        #     'https://mlh.io/privacy',
-        #     'https://github.com/MLH/mlh-policies/tree/master/contest-terms.md',
-        #     'https://mlh.io/privacy'
-        # )
-        # self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
+        mlh_newsletter = "I authorize MLH to send me occasional emails about relevant events, career opportunities, and community announcements (optional)."
 
-        self.fields["is_adult"].label = "Please confirm you are 18 or older OR you are under 18 and are a current student at TAMU."
+        self.fields["agree_to_mlh_stuff"].label = format_html(
+            "I authorize {} to share my application/registration information for event administration, ranking, MLH administration, pre- and post-event informational e-mails, "
+            'and occasional messages about hackathons in-line with the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>. '
+            'I further agree to the terms of both the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Contest Terms and Conditions</a> '
+            'and the <a href="{}" target="_blank" rel="noopener noreferrer">MLH Privacy Policy</a>',
+            settings.ORGANIZER_NAME,
+            "https://mlh.io/privacy",
+            "https://github.com/MLH/mlh-policies/tree/master/contest-terms.md",
+            "https://mlh.io/privacy",
+        )
+        self.fields["signup_to_mlh_newsletter"].label = mlh_newsletter
+
+        self.fields[
+            "is_adult"
+        ].label = "Please confirm you are 18 or older OR you are under 18 and are a current student at TAMU."
 
         # Mark other optional fields
         self.fields["extra_links"].label = (
@@ -383,8 +387,8 @@ class ApplicationModelForm(forms.ModelForm):
         widgets = {
             "is_adult": forms.CheckboxInput,
             "agree_to_coc": forms.CheckboxInput,
-            # "agree_to_mlh_stuff": forms.CheckboxInput,
-            # "signup_to_mlh_newsletter": forms.CheckboxInput,
+            "agree_to_mlh_stuff": forms.CheckboxInput,
+            "signup_to_mlh_newsletter": forms.CheckboxInput,
             "agree_to_photos": forms.CheckboxInput,
             "accessibility_requirements": forms.CheckboxInput,
             "travel_reimbursement": forms.CheckboxInput,
@@ -427,7 +431,7 @@ class ApplicationModelForm(forms.ModelForm):
             "notes",
             "agree_to_photos",
             "agree_to_coc",
-            # "agree_to_mlh_stuff",
-            # "signup_to_mlh_newsletter",
+            "agree_to_mlh_stuff",
+            "signup_to_mlh_newsletter",
             "is_adult",
         ]
