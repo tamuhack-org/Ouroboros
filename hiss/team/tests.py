@@ -12,7 +12,7 @@ from application.constants import (
 )
 from application.models import Application
 from shared.test_case import SharedTestCase
-from team.codes import ADJECTIVES, SEA_CREATURES, generate_team_code
+from team.codes import ADJECTIVES, LAUNDROMAT_NOUNS, generate_team_code
 from team.models import Team, TeamStatus
 from user.models import User
 
@@ -21,10 +21,10 @@ class TeamCodeTestCase(TestCase):
     def test_code_format(self):
         for _ in range(100):
             code = generate_team_code()
-            first, second, creature = code.split("-")
+            first, second, noun = code.split("-")
             self.assertIn(first, ADJECTIVES)
             self.assertIn(second, ADJECTIVES)
-            self.assertIn(creature, SEA_CREATURES)
+            self.assertIn(noun, LAUNDROMAT_NOUNS)
             self.assertTrue(
                 all(word.isalpha() and word.islower() for word in code.split("-"))
             )
