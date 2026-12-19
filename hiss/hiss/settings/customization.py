@@ -2,7 +2,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 MAX_YEARS_ADMISSION = 6
-EVENT_NAME = "TAMUhack"
+EVENT_NAME = "TAMUhack"  # "TAMUhack" or "HowdyHack"
 EVENT_YEAR = "2027"
 ORGANIZER_NAME = "TAMUhack"
 ORGANIZER_EMAIL = "hello@tamuhack.com"
@@ -10,8 +10,8 @@ ORGANIZER_EMAIL = "hello@tamuhack.com"
 MAX_TEAM_CAPACITY = 4
 
 EVENT_TIMEZONE = "America/Chicago"
-EVENT_START_DATETIME = datetime(2026, 1, 30, hour=9, tzinfo=ZoneInfo(EVENT_TIMEZONE))
-EVENT_END_DATETIME = datetime(2026, 1, 31, hour=12, tzinfo=ZoneInfo(EVENT_TIMEZONE))
+EVENT_START_DATETIME = datetime(2027, 1, 30, hour=9, tzinfo=ZoneInfo(EVENT_TIMEZONE))
+EVENT_END_DATETIME = datetime(2027, 1, 31, hour=12, tzinfo=ZoneInfo(EVENT_TIMEZONE))
 EVENT_DATE_TEXT = "January 30-31, 2027"
 EVENT_WAITLIST_CHECKIN_DATETIME = EVENT_START_DATETIME.replace(hour=11)
 EVENT_VENUE_NAME = "MSC 2300 (Bethancourt Ballroom)"
@@ -27,6 +27,6 @@ MEAL_GROUPS = ["Rubber Duck", "Dust Bunny", "Sock Monkey", "Soap Bubble", "Lint"
 
 # Miscellaneous Application Question
 MISC_SHORT_ANSWER_ENABLED = True
-MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?" # if you get here please set enabled to True
+MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?"  # if you get here please set enabled to True
 MISC_SHORT_ANSWER_MAX_LENGTH = 500
 MISC_SHORT_ANSWER_REQUIRED = True
