@@ -23,8 +23,6 @@ EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 # 5 meal groups. put the waitlist one last.
 MEAL_GROUPS = ["Rubber Duck", "Dust Bunny", "Sock Monkey", "Soap Bubble", "Lint"]
 
-APPLE_WALLET_S3_BUCKET_URL = "https://th27-apple-wallet-passes.s3.amazonaws.com"
-
 # Miscellaneous Application Question
 MISC_SHORT_ANSWER_ENABLED = True
 MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?" # if you get here please set enabled to True
