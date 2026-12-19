@@ -20,6 +20,9 @@ EVENT_VENUE_MAP_URL = "https://maps.app.goo.gl/eXgTUPzZLTje4Z4M9"
 EVENT_WEBSITE_URL = "https://th27.tamuhack.org/"
 EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 
+# 5 meal groups. put the waitlist one last.
+MEAL_GROUPS = ["Rubber Duck", "Dust Bunny", "Sock Monkey", "Soap Bubble", "Lint"]
+
 APPLE_WALLET_S3_BUCKET_URL = "https://th27-apple-wallet-passes.s3.amazonaws.com"
 
 # Miscellaneous Application Question
