@@ -20,7 +20,7 @@ logger = structlog.get_logger()
 
 
 def send_confirmation_email(curr_domain: RequestSite, user: User) -> None:
-    subject = "Confirm your email address!"
+    subject = "Activate your TAMUhack account"
     template_name = "registration/emails/activate.html"
     context = {
         "user": user,
