@@ -4,11 +4,10 @@
 {% block title %}RSVP Reminder{% endblock %}
 
 {% block content %}
-<p style="font-size:16px;line-height:1.5;color:#24292e;margin:0 0 16px">
+<p style="margin:0 0 16px">
   Hey {{ first_name }}!
 </p>
-<p
-  style="font-size:16px;line-height:1.5;font-weight:400;color:#24292e;margin:0 0 16px;padding:0">
+<p style="margin:0 0 16px;padding:0">
   You haven&#x27;t RSVP&#x27;d yet for
   <!-- -->{{ event_name }}<!-- -->
   <!-- -->{{ event_year }}<!-- -->
@@ -17,8 +16,7 @@
     >{{ event_date_text }}</span
   >.
 </p>
-<p
-  style="font-size:16px;line-height:1.5;font-weight:400;color:#24292e;margin:0 0 16px;padding:0">
+<p style="margin:0 0 16px;padding:0">
   <strong style="font-weight:600"
     >Please RSVP by
     <!-- -->{{ confirmation_deadline }}<!-- -->
