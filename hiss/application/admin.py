@@ -67,7 +67,7 @@ def build_approval_email(
 
     """
     subject = (
-        f"ACTION REQUIRED: One last step for your {settings.EVENT_NAME} application!"
+        f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
     )
 
     context = {
@@ -90,7 +90,7 @@ def build_rejection_email(application: Application) -> tuple[str, str, str, None
 
     Return type is (subject, message, html_message, from_email, [to_email])
     """
-    subject = f"Regarding your {settings.EVENT_NAME} application"
+    subject = f"{settings.EVENT_NAME} Application Update"
 
     context = {
         "first_name": application.first_name,
@@ -191,7 +191,7 @@ def build_waitlist_manual_email(
     Returns:
         A tuple representing the email to send.
     """
-    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
+    subject = f"{settings.EVENT_NAME} Application Update"
 
     context = {
         "first_name": application.first_name,
