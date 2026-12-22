@@ -9,8 +9,8 @@
 </p>
 <p style="margin:0 0 16px;padding:0">
   You&#x27;ve been accepted to
-  <!-- -->{{ event_name }}<!-- -->
-  <!-- -->{{ event_year }}<!-- -->! We&#x27;re excited to
+  {{ event_name }}
+  {{ event_year }}! We&#x27;re excited to
   see you
   <span style="color:{{ email_accent_color }};font-weight:600"
     >{{ event_date_text }}</span
@@ -19,11 +19,11 @@
 <p style="margin:0 0 16px;padding:0">
   <strong style="font-weight:600"
     >Please RSVP by
-    <!-- -->{{ confirmation_deadline }}<!-- -->
-    at<!-- -->
-    <!-- -->{{ confirmation_time }}</strong
+    {{ confirmation_deadline }}
+    at
+    {{ confirmation_time }}</strong
   >
-  <!-- -->to confirm your attendance and receive important
+  to confirm your attendance and receive important
   event details. Please note that if you do not RSVP by the deadline, your spot will be forfeited.
 </p>
 <table
@@ -55,7 +55,7 @@
   </tbody>
 </table>
 <p style="font-size:14px;color:#586069;margin:0 0 16px">
-  Questions? Email us at<!-- -->
+  Questions? Email us at
   <a
     href="mailto:{{ organizer_email }}"
     style="color:{{ email_accent_color }};text-decoration:underline"

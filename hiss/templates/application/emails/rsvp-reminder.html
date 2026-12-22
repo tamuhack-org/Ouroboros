@@ -9,9 +9,8 @@
 </p>
 <p style="margin:0 0 16px;padding:0">
   You haven&#x27;t RSVP&#x27;d yet for
-  <!-- -->{{ event_name }}<!-- -->
-  <!-- -->{{ event_year }}<!-- -->
-  on<!-- -->
+  <span style="color:{{ email_accent_color }};font-weight:600">{{ event_name }} {{ event_year }}</span>
+  on
   <span style="color:{{ email_accent_color }};font-weight:600"
     >{{ event_date_text }}</span
   >.
@@ -19,11 +18,11 @@
 <p style="margin:0 0 16px;padding:0">
   <strong style="font-weight:600"
     >Please RSVP by
-    <!-- -->{{ confirmation_deadline }}<!-- -->
-    at<!-- -->
-    <!-- -->{{ confirmation_time }}</strong
+    {{ confirmation_deadline }}
+    at
+    {{ confirmation_time }}</strong
   >
-  <!-- -->to confirm your attendance. If you do not do so by the deadline, your spot will be forfeited.
+  to confirm your attendance. If you do not do so by the deadline, your spot will be forfeited.
   Once you confirm your attendance, we can finalize our headcount and share important event details with you.
 </p>
 <table
