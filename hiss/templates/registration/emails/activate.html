@@ -3,12 +3,12 @@
 {% block title %}Activate Your Account{% endblock %}
 
 {% block content %}
-<p style="line-height:1.6;margin:0 0 16px">
+<p style="margin:0 0 16px">
   Howdy!
 </p>
-<p style="line-height:1.6;margin:0 0 16px">
+<p style="margin:0 0 16px">
   Thanks for signing up! Please click
-  <a href="https://{{ domain }}{% url 'customauth:activate' uidb64=uid token=token %}" style="color:{{ email_accent_color }};text-decoration:underline">here</a>
+  {% include "emails/components/link.html" with href=activation_url content="here" %}
   to verify your email.
 </p>
 {% endblock %}
