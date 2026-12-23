@@ -3,6 +3,7 @@ from django.contrib.auth import forms as auth_forms
 from django.contrib.auth import get_user_model, password_validation
 from django.core.exceptions import ValidationError
 from django.forms import widgets
+from django.urls import reverse
 
 from user.models import User
 
@@ -64,6 +65,29 @@ class PlaceholderPasswordResetForm(auth_forms.PasswordResetForm):
     email = forms.EmailField(
         widget=widgets.EmailInput(attrs={"placeholder": "Email"}), label=""
     )
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        reset_path = reverse(
+            "customauth:password_reset_confirm",
+            kwargs={"uidb64": context["uid"], "token": context["token"]},
+        )
+        reset_url = f"https://{context['domain']}{reset_path}"
+        return super().send_mail(
+            subject_template_name,
+            email_template_name,
+            {**context, "reset_url": reset_url},
+            from_email,
+            to_email,
+            html_email_template_name=html_email_template_name,
+        )
 
 
 class PlaceholderSetPasswordForm(auth_forms.SetPasswordForm):
