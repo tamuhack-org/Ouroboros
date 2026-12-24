@@ -1,5 +1,5 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-{% with email_accent_color="#2984B5" email_text_color="#24292E" email_emphasis_weight="600" email_secondary_text_color="#586069" email_secondary_font_size="14px" email_background_color="#B3DBE9" email_border_color="#d0d7de" email_inner_border_color="#E1E4E8" %}
+{% with email_accent_color="#2984B5" email_text_color="#24292E" email_emphasis_weight="600" email_secondary_text_color="#586069" email_secondary_font_size="14px" email_background_color="#B3DBE9" email_border_color="#d0d7de" email_border_width="1px" email_corner_radius="6px" email_inner_border_color="#E1E4E8" %}
 <html dir="ltr" lang="en">
   <head>
     {% block head_assets %}{% endblock %}
@@ -33,7 +33,7 @@
               cellpadding="0"
               cellspacing="0"
               role="presentation"
-              style="max-width:600px;background-color:#ffffff;border-radius:6px;border:1px solid {{ email_border_color }};box-shadow:0 1px 3px rgba(27, 31, 35, 0.12), 0 8px 24px rgba(66, 74, 83, 0.12);padding:24px 24px 35px;margin:0 auto">
+              style="max-width:600px;background-color:#ffffff;border-radius:{{ email_corner_radius }};border:{{ email_border_width }} solid {{ email_border_color }};box-shadow:0 1px 3px rgba(27, 31, 35, 0.12), 0 8px 24px rgba(66, 74, 83, 0.12);padding:24px 24px 35px;margin:0 auto">
               <tbody>
                 <tr style="width:100%">
                   <td style="color:{{ email_text_color }};font-size:16px;font-weight:400;line-height:1.5">
@@ -42,7 +42,7 @@
                       {% block title %}{% endblock %}
                     </h1>
                     <hr
-                      style="width:100%;border:none;border-top:1px solid {{ email_inner_border_color }};margin:16px 0" />
+                      style="width:100%;border:none;border-top:{{ email_border_width }} solid {{ email_inner_border_color }};margin:16px 0" />
                     {% block content %}{% endblock %}
                     <table
                       align="center"
@@ -51,7 +51,7 @@
                       cellpadding="0"
                       cellspacing="0"
                       role="presentation"
-                      style="border-top:1px solid {{ email_inner_border_color }};margin-top:24px;padding-top:24px">
+                      style="border-top:{{ email_border_width }} solid {{ email_inner_border_color }};margin-top:24px;padding-top:24px">
                       <tbody>
                         <tr>
                           <td>
