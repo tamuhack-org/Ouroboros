@@ -9,7 +9,7 @@ from django.urls import reverse_lazy
 from django.views import generic
 
 from application.constants import STATUS_ADMITTED, STATUS_CONFIRMED, STATUS_DECLINED
-from application.emails import send_confirmation_email, send_creation_email
+from application.emails import send_creation_email, send_day_of_email
 from application.forms import InitialRegistrationForm
 from application.models import (
     Application,
@@ -126,7 +126,7 @@ class ConfirmApplicationView(mixins.LoginRequiredMixin, views.View):
         app.status = STATUS_CONFIRMED
         app.save()
         logger.info("Application confirmed", app_pk=app.pk)
-        send_confirmation_email(app)
+        send_day_of_email(app)
         return redirect(reverse_lazy("status"))
 
 

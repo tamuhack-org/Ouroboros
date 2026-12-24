@@ -36,8 +36,8 @@ def send_creation_email(app: Application) -> None:
     app.user.send_html_email(template_name, context, subject)
 
 
-def send_confirmation_email(app: Application) -> None:
-    """Send a confirmation email to a user, which contains their QR code as well as additional event information.
+def send_day_of_email(app: Application, *, is_reminder: bool = False) -> None:
+    """Send day-of information and a QR code to an applicant.
 
     :param app: The user's application
     :type app: Application
