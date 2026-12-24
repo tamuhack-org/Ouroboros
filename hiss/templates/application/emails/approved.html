@@ -8,11 +8,11 @@
   Congratulations, {{ first_name }}!
 </p>
 <p style="margin:0 0 16px;padding:0">
-  You&#x27;ve been accepted to <strong style="font-weight:600">{{ event_name }} {{ event_year }}</strong>!
-  We&#x27;re excited to see you <strong style="font-weight:600">{{ event_date_text }}</strong>.
+  You&#x27;ve been accepted to <strong style="font-weight:{{ email_emphasis_weight }}">{{ event_name }} {{ event_year }}</strong>!
+  We&#x27;re excited to see you <strong style="font-weight:{{ email_emphasis_weight }}">{{ event_date_text }}</strong>.
 </p>
 <p style="margin:0 0 16px;padding:0">
-  <strong style="font-weight:600"
+  <strong style="font-weight:{{ email_emphasis_weight }}"
     >Please RSVP by
     {{ confirmation_deadline }}
     at
