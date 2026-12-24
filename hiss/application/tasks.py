@@ -1,3 +1,6 @@
+from collections.abc import Callable
+from enum import StrEnum
+
 import structlog
 from django.conf import settings
 from django.tasks import task
@@ -18,6 +21,24 @@ from application.emails import (
 from application.models import AdHocEmailBatch, Application
 
 logger = structlog.get_logger()
+
+
+class ApplicationEmailKind(StrEnum):
+    CREATION = "creation"
+    DAY_OF = "day_of"
+    ACCEPTANCE = "acceptance"
+    REJECTION = "rejection"
+    RESEND_UPDATE = "resend_update"
+
+
+APPLICATION_EMAIL_HANDLERS: dict[ApplicationEmailKind, Callable[[Application], None]] = {
+    ApplicationEmailKind.CREATION: send_creation_email,
+    ApplicationEmailKind.DAY_OF: send_day_of_email,
+    ApplicationEmailKind.ACCEPTANCE: send_approval_email,
+    ApplicationEmailKind.REJECTION: send_rejection_email,
+    ApplicationEmailKind.RESEND_UPDATE: send_current_application_update,
+}
+
 
 # Note! You must make sure the arguments into the task are JSON serializable!
 # https://docs.djangoproject.com/en/6.0/ref/tasks/#django.tasks.Task.enqueue
