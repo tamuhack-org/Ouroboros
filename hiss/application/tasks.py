@@ -47,11 +47,17 @@ APPLICATION_EMAIL_HANDLERS: dict[ApplicationEmailKind, Callable[[Application], N
 # Note! You must make sure the arguments into the task are JSON serializable!
 # https://docs.djangoproject.com/en/6.0/ref/tasks/#django.tasks.Task.enqueue
 
+@task()
+def bg_dispatch_application_emails(application_ids: list[str], kind: str) -> None:
+    for application_id in application_ids:
+        bg_send_email.enqueue(application_id, kind)
+
+
 
 @task()
 def bg_send_email(application_id: str, kind: str) -> None:
     try:
-        application = Application.objects.get(pk=application_id)
+        application = Application.objects.select_related("user").get(pk=application_id)
     except Application.DoesNotExist:
         return
 
