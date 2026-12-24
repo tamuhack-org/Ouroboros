@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}
+
+{% block title %}{{ event_name }} {{ event_year }} Day-of Info{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px">
+  Howdy {{ first_name }}!
+</p>
+{% endblock %}
