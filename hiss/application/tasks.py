@@ -45,6 +45,17 @@ APPLICATION_EMAIL_HANDLERS: dict[ApplicationEmailKind, Callable[[Application], N
 
 
 @task()
+def bg_send_email(application_id: str, kind: str) -> None:
+    try:
+        application = Application.objects.get(pk=application_id)
+    except Application.DoesNotExist:
+        return
+
+    handler = APPLICATION_EMAIL_HANDLERS[ApplicationEmailKind(kind)]
+    handler(application)
+
+
+@task()
 def bg_dispatch_send_update_emails(application_ids: list[str]):
     for app_id in application_ids:
         bg_send_update_email.enqueue(app_id)
