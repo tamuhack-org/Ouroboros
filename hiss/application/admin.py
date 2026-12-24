@@ -1,23 +1,21 @@
 # pylint: disable=C0330
 import csv
-from datetime import datetime, timedelta
+from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from address.forms import AddressWidget
 from address.models import AddressField
 from django import forms
-from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.admin.filters import RelatedOnlyFieldListFilter
 from django.db import transaction
 from django.db.models.query import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template import Template, TemplateSyntaxError
-from django.template.loader import render_to_string
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
-from django.utils.html import format_html, strip_tags
+from django.utils.html import format_html
 from django_admin_listfilter_dropdown.filters import (
     ChoiceDropdownFilter,
 )
@@ -28,6 +26,11 @@ from application.constants import (
     STATUS_ADMITTED,
     STATUS_EXPIRED,
     STATUS_REJECTED,
+)
+from application.emails import (
+    build_approval_email,
+    build_rejection_email,
+    build_waitlist_manual_email,
 )
 from application.models import (
     AdHocEmailBatch,
@@ -48,61 +51,6 @@ class ApplicationAdminForm(forms.ModelForm):
             "grad_year": forms.RadioSelect,
             "status": forms.RadioSelect,
         }
-
-
-def build_approval_email(
-    application: Application, confirmation_deadline: datetime
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email data tuple indicating that a user's application has been approved.
-
-    Args:
-        application (Application): The application object containing user
-        details.
-        confirmation_deadline (timezone.datetime): The deadline for
-        the user to confirm their application.
-
-
-    Returns: tuple: A tuple containing the email subject, plain text message,
-    HTML message, from email (None), and a list of recipient email addresses.
-
-    """
-    subject = (
-        f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
-    )
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "confirmation_deadline": confirmation_deadline.strftime("%B %-d, %Y"),
-        "confirmation_time": confirmation_deadline.strftime("%-I:%M %p %Z"),
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/approved.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
-
-
-def build_rejection_email(application: Application) -> tuple[str, str, str, None, list[str]]:
-    """Create email indicating a `User` is rejected.
-
-    Return type is (subject, message, html_message, from_email, [to_email])
-    """
-    subject = f"{settings.EVENT_NAME} Application Update"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/rejected.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
 
 
 @admin.action(description="Approve Selected Applications")
@@ -151,60 +99,6 @@ def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) 
             email_tuples.append(build_rejection_email(application))
             application.save()
     send_mass_html_mail(email_tuples)
-
-
-def build_waitlist_expired_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users whose applications expired (didn't confirm by deadline).
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-expired.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
-
-
-def build_waitlist_manual_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users who are manually waitlisted by admin.
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"{settings.EVENT_NAME} Application Update"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-manual.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
 
 
 @admin.action(description="Waitlist Selected Applications")

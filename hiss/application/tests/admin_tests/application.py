@@ -6,7 +6,7 @@ from django.core import mail
 from django.urls import reverse_lazy
 from django.utils import timezone
 
-from application.admin import build_approval_email, build_rejection_email
+from application.emails import build_approval_email, build_rejection_email
 from application.constants import STATUS_ADMITTED, STATUS_REJECTED
 from application.models import Application
 from shared import test_case

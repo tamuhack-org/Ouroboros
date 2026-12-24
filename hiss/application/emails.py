@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -161,3 +162,112 @@ def send_reminder_email(app: Application) -> None:
     }
 
     app.user.send_html_email(template_name, context, subject)
+
+
+def build_approval_email(
+    application: Application, confirmation_deadline: datetime
+) -> tuple[str, str, str, None, list[str]]:
+    """Create an email data tuple indicating that a user's application has been approved.
+
+    Args:
+        application (Application): The application object containing user
+        details.
+        confirmation_deadline (timezone.datetime): The deadline for
+        the user to confirm their application.
+
+
+    Returns: tuple: A tuple containing the email subject, plain text message,
+    HTML message, from email (None), and a list of recipient email addresses.
+
+    """
+    subject = (
+        f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
+    )
+
+    context = {
+        "first_name": application.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "confirmation_deadline": confirmation_deadline.strftime("%B %-d, %Y"),
+        "confirmation_time": confirmation_deadline.strftime("%-I:%M %p %Z"),
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    html_message = render_to_string("application/emails/approved.html", context)
+    message = html.strip_tags(html_message)
+    return subject, message, html_message, None, [application.user.email]
+
+
+def build_rejection_email(application: Application) -> tuple[str, str, str, None, list[str]]:
+    """Create email indicating a `User` is rejected.
+
+    Return type is (subject, message, html_message, from_email, [to_email])
+    """
+    subject = f"{settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": application.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    html_message = render_to_string("application/emails/rejected.html", context)
+    message = html.strip_tags(html_message)
+    return subject, message, html_message, None, [application.user.email]
+
+
+def build_waitlist_expired_email(
+    application: Application,
+) -> tuple[str, str, str, None, list[str]]:
+    """Create an email for users whose applications expired (didn't confirm by deadline).
+
+    Args:
+        application (Application): The application object containing user details.
+
+    Returns:
+        A tuple representing the email to send.
+    """
+    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
+
+    context = {
+        "first_name": application.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
+    }
+    html_message = render_to_string("application/emails/waitlist-expired.html", context)
+    message = html.strip_tags(html_message)
+    return subject, message, html_message, None, [application.user.email]
+
+
+def build_waitlist_manual_email(
+    application: Application,
+) -> tuple[str, str, str, None, list[str]]:
+    """Create an email for users who are manually waitlisted by admin.
+
+    Args:
+        application (Application): The application object containing user details.
+
+    Returns:
+        A tuple representing the email to send.
+    """
+    subject = f"{settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": application.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
+    }
+    html_message = render_to_string("application/emails/waitlist-manual.html", context)
+    message = html.strip_tags(html_message)
+    return subject, message, html_message, None, [application.user.email]
