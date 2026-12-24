@@ -6,4 +6,6 @@
 <p style="margin:0 0 16px">
   Howdy {{ first_name }}!
 </p>
+{% block footer_message %}
+  {% if is_confirmed %}We can't wait to see you there!{% else %}We hope to see you there!{% endif %}
 {% endblock %}
