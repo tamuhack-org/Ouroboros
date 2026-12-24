@@ -1,11 +1,41 @@
 {% extends "emails/base.html" %}
 
+{% partialdef event_track %}<strong>{{ event_name }} {{ event_year }} {% if is_hardware %}Hardware{% else %}Software{% endif %} Track</strong>{% endpartialdef %}
+
 {% block title %}{{ event_name }} {{ event_year }} Day-of Info{% endblock %}
 
 {% block content %}
 <p style="margin:0 0 16px">
   Howdy {{ first_name }}!
 </p>
+
+{% if is_confirmed %}
+  <p style="margin:0 0 16px">
+    {% if is_reminder %}Once again, we're{% else %}We're{% endif %}
+    so excited to have you join the {% partial event_track %}! Here's what you need to know.
+  </p>
+{% else %}
+  <p style="margin:0 0 16px">
+    {% if is_reminder %}
+    Once again, you are currently on the <strong>waitlist</strong> for the {% partial event_track %}.
+    {% elif manual_waitlist %}
+    Thank you for applying to the {% partial event_track %}. Unfortunately, due to capacity constraints we can't offer you a guaranteed spot, but we'd love to offer you a place on our <strong>waitlist</strong>.
+    {% else %}
+    Unfortunately, we didn't receive your RSVP by the deadline for the {% partial event_track %}. To ensure we can accommodate as many hackers as possible, we've released your guaranteed spot to another applicant, and you've been automatically moved to our <strong>waitlist</strong>.
+    {% endif %}
+  </p>
+  <p style="margin:0 0 16px">
+  Spots may open up on the day of the event. We'll begin admitting waitlisted applicants at <strong>{{ event_waitlist_checkin|date:"g:i A" }}</strong> on a first-come, first-serve basis through a separate waitlist line, so we recommend arriving early.
+  </p>
+{% endif %}
+
+{% if is_hardware %}
+  <p style="margin:0 0 16px">
+  As a reminder, hardware is a <strong>week-long</strong> hackathon. For more information, please refer to the Hardware Track Guide below.
+  </p>
+{% endif %}
+{% endblock %}
+
 {% block footer_message %}
   {% if is_confirmed %}We can't wait to see you there!{% else %}We hope to see you there!{% endif %}
 {% endblock %}
