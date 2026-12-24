@@ -13,6 +13,12 @@ from django.core import mail
 from django.template.loader import render_to_string
 from django.utils import html, timezone
 
+from application.constants import (
+    STATUS_ADMITTED,
+    STATUS_CONFIRMED,
+    STATUS_EXPIRED,
+    STATUS_PENDING,
+)
 from application.models import Application
 
 logger = structlog.get_logger()
@@ -37,6 +43,17 @@ def send_creation_email(app: Application) -> None:
     app.user.send_html_email(template_name, context, subject)
 
 
+def send_approval_email(app: Application) -> None:
+    deadline = app.confirmation_deadline.astimezone(ZoneInfo(settings.EVENT_TIMEZONE))
+    subject, text, markup, sender, recipients = build_approval_email(app, deadline)
+    mail.send_mail(subject, text, sender, recipients, html_message=markup)
+
+
+def send_rejection_email(app: Application) -> None:
+    subject, text, markup, sender, recipients = build_rejection_email(app)
+    mail.send_mail(subject, text, sender, recipients, html_message=markup)
+
+
 def send_day_of_email(app: Application, *, is_reminder: bool = False) -> None:
     """Send day-of information and a QR code to an applicant.
 
@@ -44,7 +61,9 @@ def send_day_of_email(app: Application, *, is_reminder: bool = False) -> None:
     :type app: Application
     :return: None
     """
-    subject = f"{settings.EVENT_NAME} {settings.EVENT_YEAR}: Important Day-of Information!"
+    subject = (
+        f"{settings.EVENT_NAME} {settings.EVENT_YEAR}: Important Day-of Information!"
+    )
     email_template = "application/emails/day-of.html"
 
     # Generate apple wallet
@@ -164,6 +183,20 @@ def send_reminder_email(app: Application) -> None:
     app.user.send_html_email(template_name, context, subject)
 
 
+def send_current_application_update(application: Application) -> None:
+    logger.info(
+        "Sending update email",
+        application_id=application.pk,
+        status=application.status,
+    )
+    if application.status == STATUS_PENDING:
+        send_still_reviewing_email(application)
+    elif application.status == STATUS_ADMITTED:
+        send_reminder_email(application)
+    elif application.status in {STATUS_CONFIRMED, STATUS_EXPIRED}:
+        send_day_of_email(application, is_reminder=True)
+
+
 def build_approval_email(
     application: Application, confirmation_deadline: datetime
 ) -> tuple[str, str, str, None, list[str]]:
@@ -180,9 +213,7 @@ def build_approval_email(
     HTML message, from email (None), and a list of recipient email addresses.
 
     """
-    subject = (
-        f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
-    )
+    subject = f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
 
     context = {
         "first_name": application.first_name,
@@ -199,7 +230,9 @@ def build_approval_email(
     return subject, message, html_message, None, [application.user.email]
 
 
-def build_rejection_email(application: Application) -> tuple[str, str, str, None, list[str]]:
+def build_rejection_email(
+    application: Application,
+) -> tuple[str, str, str, None, list[str]]:
     """Create email indicating a `User` is rejected.
 
     Return type is (subject, message, html_message, from_email, [to_email])

@@ -14,7 +14,11 @@ from application.constants import (
     STATUS_PENDING,
 )
 from application.emails import (
+    send_approval_email,
+    send_creation_email,
+    send_current_application_update,
     send_day_of_email,
+    send_rejection_email,
     send_reminder_email,
     send_still_reviewing_email,
 )
@@ -33,9 +37,9 @@ class ApplicationEmailKind(StrEnum):
 
 APPLICATION_EMAIL_HANDLERS: dict[ApplicationEmailKind, Callable[[Application], None]] = {
     ApplicationEmailKind.CREATION: send_creation_email,
-    ApplicationEmailKind.DAY_OF: send_day_of_email,
     ApplicationEmailKind.ACCEPTANCE: send_approval_email,
     ApplicationEmailKind.REJECTION: send_rejection_email,
+    ApplicationEmailKind.DAY_OF: send_day_of_email,
     ApplicationEmailKind.RESEND_UPDATE: send_current_application_update,
 }
 
