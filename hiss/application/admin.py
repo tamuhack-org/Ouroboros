@@ -27,17 +27,17 @@ from application.constants import (
     STATUS_EXPIRED,
     STATUS_REJECTED,
 )
-from application.emails import (
-    build_approval_email,
-    build_rejection_email,
-    build_waitlist_manual_email,
-)
+from application.emails import build_waitlist_manual_email
 from application.models import (
     AdHocEmailBatch,
     Application,
     Wave,
 )
-from application.tasks import bg_dispatch_ad_hoc_emails, bg_dispatch_send_update_emails
+from application.tasks import (
+    ApplicationEmailKind,
+    bg_dispatch_ad_hoc_emails,
+    bg_dispatch_application_emails,
+)
 from hiss.settings.customization import EVENT_TIMEZONE
 from shared.admin_functions import send_mass_html_mail
 
@@ -73,7 +73,6 @@ def approve(
     apps = queryset.select_related("wave")
 
     to_update = []
-    email_tuples = []
 
     for app in apps:
         deadline = today_end + timedelta(days=app.wave.num_days_to_rsvp)
@@ -81,24 +80,24 @@ def approve(
         app.confirmation_deadline = deadline
 
         to_update.append(app)
-        email_tuples.append(build_approval_email(app, deadline))
 
     with transaction.atomic():
         Application.objects.bulk_update(to_update, ["status", "confirmation_deadline"])
 
-    send_mass_html_mail(email_tuples)
+    app_ids = [str(app.pk) for app in to_update]
+    bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.ACCEPTANCE.value)
 
 
 @admin.action(description="Reject Selected Applications")
 def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Set the value of the `approved` field for the selected `Application`s to `False`."""
-    email_tuples = []
+    app_ids = []
     with transaction.atomic():
         for application in queryset:
             application.status = STATUS_REJECTED
-            email_tuples.append(build_rejection_email(application))
             application.save()
-    send_mass_html_mail(email_tuples)
+            app_ids.append(str(application.pk))
+    bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.REJECTION.value)
 
 
 @admin.action(description="Waitlist Selected Applications")
@@ -124,7 +123,9 @@ def resend_confirmation(
     If the application is still pending, sends a 'still reviewing' email instead.
     """
     app_ids = [str(pk) for pk in queryset.values_list("pk", flat=True)]
-    bg_dispatch_send_update_emails.enqueue(app_ids)
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.RESEND_UPDATE.value
+    )
 
     modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 

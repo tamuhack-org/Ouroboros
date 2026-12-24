@@ -7,9 +7,9 @@ from django.urls import reverse_lazy
 from django.views import generic
 
 import application.constants
-from application.emails import send_day_of_email
 from application.forms import RSVPConfirmationForm
 from application.models import Application, Wave
+from application.tasks import ApplicationEmailKind, bg_send_email
 from user.models import User
 
 logger = structlog.get_logger()
@@ -96,7 +96,7 @@ class RSVPSubmitView(mixins.LoginRequiredMixin, generic.View):
             app = form.save(commit=False)
             app.status = application.constants.STATUS_CONFIRMED
             app.save()
-            send_day_of_email(app)
+            bg_send_email.enqueue(str(app.pk), ApplicationEmailKind.DAY_OF.value)
             return redirect(reverse_lazy("status"))
 
         return redirect(reverse_lazy("status"))

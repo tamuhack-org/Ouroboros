@@ -9,12 +9,12 @@ from django.urls import reverse_lazy
 from django.views import generic
 
 from application.constants import STATUS_ADMITTED, STATUS_CONFIRMED, STATUS_DECLINED
-from application.emails import send_creation_email, send_day_of_email
 from application.forms import InitialRegistrationForm
 from application.models import (
     Application,
     Wave,
 )
+from application.tasks import ApplicationEmailKind, bg_send_email
 
 logger = structlog.get_logger()
 
@@ -54,7 +54,9 @@ class CreateApplicationView(mixins.LoginRequiredMixin, generic.CreateView):
                 application_pk=application.pk,
                 user_pk=self.request.user.pk,
             )
-            send_creation_email(application)
+            bg_send_email.enqueue(
+                str(application.pk), ApplicationEmailKind.CREATION.value
+            )
 
         except Exception:
             logger.exception("Exception while creating application")
@@ -126,7 +128,7 @@ class ConfirmApplicationView(mixins.LoginRequiredMixin, views.View):
         app.status = STATUS_CONFIRMED
         app.save()
         logger.info("Application confirmed", app_pk=app.pk)
-        send_day_of_email(app)
+        bg_send_email.enqueue(str(app.pk), ApplicationEmailKind.DAY_OF.value)
         return redirect(reverse_lazy("status"))
 
 
