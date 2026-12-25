@@ -1,0 +1,25 @@
+{% extends "emails/components/info_box.html" %}
+
+{% block content %}
+  <div style="margin-bottom:24px">
+    <div style="font-size:{{ email_secondary_font_size }};text-transform:uppercase;letter-spacing:0.02em;color:{{ email_secondary_text_color }};margin-bottom:8px">
+      Location
+    </div>
+    {% include "emails/components/link.html" with href=event_venue_map_url content=event_venue_name %}
+    {% if event_map_url %}
+      - <a href="{{ event_map_url }}" style="font-size:{{ email_secondary_font_size }};color:{{ email_secondary_text_color }};text-decoration:underline" target="_blank">building map</a>
+    {% endif %}
+  </div>
+  <div style="margin-bottom:24px">
+    <div style="font-size:{{ email_secondary_font_size }};text-transform:uppercase;letter-spacing:0.02em;color:{{ email_secondary_text_color }};margin-bottom:8px">
+      Check-in
+    </div>
+    {{ event_checkin|date:"M j (D)" }} @ {{ event_checkin|date:"g:i A T" }}
+  </div>
+  <div>
+    <div style="font-size:{{ email_secondary_font_size }};text-transform:uppercase;letter-spacing:0.02em;color:{{ email_secondary_text_color }};margin-bottom:8px">
+      Meal Group
+    </div>
+    {% include "emails/components/badge.html" with content=meal_group %}
+  </div>
+{% endblock %}
