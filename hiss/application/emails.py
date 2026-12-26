@@ -54,7 +54,9 @@ def send_rejection_email(app: Application) -> None:
     mail.send_mail(subject, text, sender, recipients, html_message=markup)
 
 
-def send_day_of_email(app: Application, *, is_reminder: bool = False) -> None:
+def send_day_of_email(
+    app: Application, *, is_reminder: bool = False, manual_waitlist: bool = False
+) -> None:
     """Send day-of information and a QR code to an applicant.
 
     :param app: The user's application
@@ -88,21 +90,26 @@ def send_day_of_email(app: Application, *, is_reminder: bool = False) -> None:
     except requests.exceptions.RequestException:
         logger.exception("Error generating wallet passes")
 
+    is_confirmed = app.status == STATUS_CONFIRMED
     context = {
         "first_name": app.first_name,
         "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
         "event_year": settings.EVENT_YEAR,
         "organizer_email": settings.ORGANIZER_EMAIL,
+        "is_confirmed": is_confirmed,
+        "is_hardware": app.wares == "HW",
+        "is_reminder": is_reminder,
+        "manual_waitlist": manual_waitlist,
+        "hardware_guide_link": settings.HARDWARE_GUIDE_LINK,
         "apple_wallet_url": apple_wallet_pass_url,
         "google_wallet_url": google_wallet_pass_url,
         "meal_group": app.meal_group,
         "event_date_text": settings.EVENT_DATE_TEXT,
         "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
         "event_checkin": (
-            settings.EVENT_WAITLIST_CHECKIN_DATETIME
-            if app.status == "E"
-            else settings.EVENT_START_DATETIME
+            settings.EVENT_START_DATETIME
+            if is_confirmed
+            else settings.EVENT_WAITLIST_CHECKIN_DATETIME
         ),
         "event_website_url": settings.EVENT_WEBSITE_URL,
         "event_map_url": settings.EVENT_MAP_URL,
