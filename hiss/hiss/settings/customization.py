@@ -20,6 +20,7 @@ EVENT_PARKING_TEXT = "available for free in Lot 100a."
 EVENT_PARKING_MAP_URL = "https://www.google.com/maps/place/Parking+lot,+College+Station,+TX+77840/@30.605873,-96.3467286,17.54z/data=!4m14!1m7!3m6!1s0x864683a03c5b4def:0xbb4560124f15ffc1!2sLot+100g!8m2!3d30.6051826!4d-96.34475!16s%2Fg%2F11gff80qbf!3m5!1s0x864683a10849e6cd:0x53a1fb2cb9aa06e6!8m2!3d30.6071719!4d-96.3467042!16s%2Fg%2F1hjgjr055?entry=ttu&g_ep=EgoyMDI2MTAxMS4wIKXMDSoASAFQAw%3D%3D"
 # Use the organizer site until an event-specific site and map are available.
 EVENT_WEBSITE_URL = "https://th27.tamuhack.org/"
+HARDWARE_GUIDE_LINK = "https://docs.google.com/document/d/1aj794v-UE4YoFV_9izMiX7exsUFW-l40jjZMBB1Gzvg"
 EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 
 # 5 meal groups. put the waitlist one last.
