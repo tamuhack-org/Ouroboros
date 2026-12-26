@@ -6,6 +6,6 @@
   {% elif is_confirmed and is_hardware %}
     <strong style="font-weight:{{ email_emphasis_weight }}">Hackathon check-in and judging are required.</strong> You must attend the main hackathon on {{ event_date_text }} for check-in, judging, and Devpost submission.
   {% elif is_hardware %}
-  <strong style="font-weight:{{ email_emphasis_weight }}">No project work or hardware rental is allowed while you're on the waitlist.</strong> You may only start your project and rent hardware after you are officially accepted into the event on Saturday.
+  <strong style="font-weight:{{ email_emphasis_weight }}">You cannot start your hardware project</strong> while you are on the waitlist. You may only start your project and rent hardware after you are officially accepted into the event on Saturday.
   {% endif %}
 {% endblock %}
