@@ -6,8 +6,8 @@ from django.core import mail
 from django.urls import reverse_lazy
 from django.utils import timezone
 
-from application.emails import build_approval_email, build_rejection_email
 from application.constants import STATUS_ADMITTED, STATUS_REJECTED
+from application.emails import build_rejection_email, send_approval_email
 from application.models import Application
 from shared import test_case
 
@@ -29,13 +29,15 @@ class ApplicationAdminTestCase(test_case.SharedTestCase):
     def test_approval_email_customizes_organizer_email(self):
         organizer_email = "BESTHACKATHON@BALLER.COM"
         with self.settings(ORGANIZER_EMAIL=organizer_email):
-            _, message, *_ = build_approval_email(self.app, timezone.now())
-            self.assertIn(organizer_email, message)
+            self.app.confirmation_deadline = timezone.now()
+            send_approval_email(self.app)
+            self.assertIn(organizer_email, mail.outbox[-1].body)
 
     def test_approval_email_customizes_user_first_name(self):
-        _, message, *_ = build_approval_email(self.app, timezone.now())
+        self.app.confirmation_deadline = timezone.now()
+        send_approval_email(self.app)
 
-        self.assertIn(self.app.first_name, message)
+        self.assertIn(self.app.first_name, mail.outbox[-1].body)
 
     def test_rejection_email_customizes_event_name(self):
         event_name = "BIGGEST HACKATHON EVER"

@@ -1,6 +1,5 @@
 import json
 import os
-from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -25,7 +24,7 @@ logger = structlog.get_logger()
 
 
 def send_creation_email(app: Application) -> None:
-    """Send an email to the user informing them of their newly-created apppplication.
+    """Send an email to the user informing them of their newly-created application.
 
     :param app: The user's newly-created application
     :return: None
@@ -45,8 +44,19 @@ def send_creation_email(app: Application) -> None:
 
 def send_approval_email(app: Application) -> None:
     deadline = app.confirmation_deadline.astimezone(ZoneInfo(settings.EVENT_TIMEZONE))
-    subject, text, markup, sender, recipients = build_approval_email(app, deadline)
-    mail.send_mail(subject, text, sender, recipients, html_message=markup)
+    subject = f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": app.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "confirmation_deadline": deadline.strftime("%B %-d, %Y"),
+        "confirmation_time": deadline.strftime("%-I:%M %p %Z"),
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    app.user.send_html_email("application/emails/approved.html", context, subject)
 
 
 def send_rejection_email(app: Application) -> None:
@@ -202,39 +212,6 @@ def send_current_application_update(application: Application) -> None:
         send_reminder_email(application)
     elif application.status in {STATUS_CONFIRMED, STATUS_EXPIRED}:
         send_day_of_email(application, is_reminder=True)
-
-
-def build_approval_email(
-    application: Application, confirmation_deadline: datetime
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email data tuple indicating that a user's application has been approved.
-
-    Args:
-        application (Application): The application object containing user
-        details.
-        confirmation_deadline (timezone.datetime): The deadline for
-        the user to confirm their application.
-
-
-    Returns: tuple: A tuple containing the email subject, plain text message,
-    HTML message, from email (None), and a list of recipient email addresses.
-
-    """
-    subject = f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "confirmation_deadline": confirmation_deadline.strftime("%B %-d, %Y"),
-        "confirmation_time": confirmation_deadline.strftime("%-I:%M %p %Z"),
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/approved.html", context)
-    message = html.strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
 
 
 def build_rejection_email(
