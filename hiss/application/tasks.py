@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from enum import StrEnum
+from functools import partial
 
 import structlog
 from django.conf import settings
@@ -30,6 +31,7 @@ logger = structlog.get_logger()
 class ApplicationEmailKind(StrEnum):
     CREATION = "creation"
     DAY_OF = "day_of"
+    MANUAL_WAITLIST = "manual_waitlist"
     ACCEPTANCE = "acceptance"
     REJECTION = "rejection"
     RESEND_UPDATE = "resend_update"
@@ -40,6 +42,7 @@ APPLICATION_EMAIL_HANDLERS: dict[ApplicationEmailKind, Callable[[Application], N
     ApplicationEmailKind.ACCEPTANCE: send_approval_email,
     ApplicationEmailKind.REJECTION: send_rejection_email,
     ApplicationEmailKind.DAY_OF: send_day_of_email,
+    ApplicationEmailKind.MANUAL_WAITLIST: partial(send_day_of_email, manual_waitlist=True),
     ApplicationEmailKind.RESEND_UPDATE: send_current_application_update,
 }
 

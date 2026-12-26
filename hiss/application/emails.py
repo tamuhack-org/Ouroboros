@@ -249,30 +249,3 @@ def build_waitlist_expired_email(
     html_message = render_to_string("application/emails/waitlist-expired.html", context)
     message = html.strip_tags(html_message)
     return subject, message, html_message, None, [application.user.email]
-
-
-def build_waitlist_manual_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users who are manually waitlisted by admin.
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"{settings.EVENT_NAME} Application Update"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-manual.html", context)
-    message = html.strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]

@@ -27,7 +27,6 @@ from application.constants import (
     STATUS_EXPIRED,
     STATUS_REJECTED,
 )
-from application.emails import build_waitlist_manual_email
 from application.models import (
     AdHocEmailBatch,
     Application,
@@ -39,7 +38,6 @@ from application.tasks import (
     bg_dispatch_application_emails,
 )
 from hiss.settings.customization import EVENT_TIMEZONE
-from shared.admin_functions import send_mass_html_mail
 
 
 class ApplicationAdminForm(forms.ModelForm):
@@ -105,13 +103,15 @@ def waitlist(
     _modeladmin, _request: HttpRequest, queryset: QuerySet[Application]
 ) -> None:
     """Set the status of selected Applications to waitlisted (expired) and send waitlist emails."""
-    email_tuples = []
+    app_ids = []
     with transaction.atomic():
         for application in queryset:
             application.status = STATUS_EXPIRED
-            email_tuples.append(build_waitlist_manual_email(application))
             application.save()
-    send_mass_html_mail(email_tuples)
+            app_ids.append(str(application.pk))
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.MANUAL_WAITLIST.value
+    )
 
 
 @admin.action(description="Resend Confirmation to Selected Applications")
