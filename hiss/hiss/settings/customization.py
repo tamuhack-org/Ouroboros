@@ -28,6 +28,6 @@ MEAL_GROUPS = ["Rubber Duck", "Dust Bunny", "Sock Monkey", "Soap Bubble", "Lint"
 
 # Miscellaneous Application Question
 MISC_SHORT_ANSWER_ENABLED = True
-MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?"  # if you get here please set enabled to True
+MISC_SHORT_ANSWER_PROMPT = "TAMUhack cares a lot about the experience of our hackers! In a few words, what do you hope most to gain out of this event?"
 MISC_SHORT_ANSWER_MAX_LENGTH = 500
 MISC_SHORT_ANSWER_REQUIRED = True
