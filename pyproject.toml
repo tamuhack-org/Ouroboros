@@ -58,6 +58,7 @@ dependencies = [
     "tblib>=3.0.0",
     "urllib3>=2.7.0",
     "whitenoise>=6.9.0",
+    "icalendar>=7.3.3",
 ]
 
 [dependency-groups]
