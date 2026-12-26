@@ -37,6 +37,10 @@
 {% endif %}
 
 {% include "application/emails/components/day_of/info.html" %}
+
+{% if is_confirmed or is_hardware %}
+  {% include "application/emails/components/day_of/checkin_note.html" %}
+{% endif %}
 {% endblock %}
 
 {% block footer_message %}

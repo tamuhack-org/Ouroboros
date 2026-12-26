@@ -1,0 +1,11 @@
+{% extends "emails/components/yellow_note.html" %}
+
+{% block content %}
+  {% if is_confirmed and not is_hardware %}
+    <strong style="font-weight:{{ email_emphasis_weight }}">Arrive before {{ event_waitlist_checkin|date:"g:i A" }}</strong> to guarantee your spot. After {{ event_waitlist_checkin|date:"g:i A" }}, all attendees (confirmed and waitlisted) are admitted on a first-come, first-serve basis.
+  {% elif is_confirmed and is_hardware %}
+    <strong style="font-weight:{{ email_emphasis_weight }}">Hackathon check-in and judging are required.</strong> You must attend the main hackathon on {{ event_date_text }} for check-in, judging, and Devpost submission.
+  {% elif is_hardware %}
+  <strong style="font-weight:{{ email_emphasis_weight }}">No project work or hardware rental is allowed while you're on the waitlist.</strong> You may only start your project and rent hardware after you are officially accepted into the event on Saturday.
+  {% endif %}
+{% endblock %}
