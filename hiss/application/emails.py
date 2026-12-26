@@ -60,8 +60,17 @@ def send_approval_email(app: Application) -> None:
 
 
 def send_rejection_email(app: Application) -> None:
-    subject, text, markup, sender, recipients = build_rejection_email(app)
-    mail.send_mail(subject, text, sender, recipients, html_message=markup)
+    subject = f"{settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": app.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    app.user.send_html_email("application/emails/rejected.html", context, subject)
 
 
 def send_day_of_email(
@@ -212,28 +221,6 @@ def send_current_application_update(application: Application) -> None:
         send_reminder_email(application)
     elif application.status in {STATUS_CONFIRMED, STATUS_EXPIRED}:
         send_day_of_email(application, is_reminder=True)
-
-
-def build_rejection_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create email indicating a `User` is rejected.
-
-    Return type is (subject, message, html_message, from_email, [to_email])
-    """
-    subject = f"{settings.EVENT_NAME} Application Update"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/rejected.html", context)
-    message = html.strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
 
 
 def build_waitlist_expired_email(

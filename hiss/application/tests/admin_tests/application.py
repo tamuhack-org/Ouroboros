@@ -7,7 +7,7 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 
 from application.constants import STATUS_ADMITTED, STATUS_REJECTED
-from application.emails import build_rejection_email, send_approval_email
+from application.emails import send_approval_email, send_rejection_email
 from application.models import Application
 from shared import test_case
 
@@ -42,13 +42,13 @@ class ApplicationAdminTestCase(test_case.SharedTestCase):
     def test_rejection_email_customizes_event_name(self):
         event_name = "BIGGEST HACKATHON EVER"
         with self.settings(EVENT_NAME=event_name):
-            subject, *_ = build_rejection_email(self.app)
-            self.assertIn(event_name, subject)
+            send_rejection_email(self.app)
+            self.assertIn(event_name, mail.outbox[-1].subject)
 
     def test_rejection_email_customizes_first_name(self):
-        _, message, *_ = build_rejection_email(self.app)
+        send_rejection_email(self.app)
 
-        self.assertIn(self.app.first_name, message)
+        self.assertIn(self.app.first_name, mail.outbox[-1].body)
 
     def test_approval_action_approves_application(self):
         self.client.force_login(self.admin)
