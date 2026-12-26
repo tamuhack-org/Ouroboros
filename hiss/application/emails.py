@@ -113,6 +113,7 @@ def send_day_of_email(
     context = {
         "first_name": app.first_name,
         "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
         "event_year": settings.EVENT_YEAR,
         "organizer_email": settings.ORGANIZER_EMAIL,
         "is_confirmed": is_confirmed,
@@ -156,7 +157,7 @@ def send_day_of_email(
     qr_code = pyqrcode.create(qr_content)
     qr_stream = BytesIO()
     qr_code.png(qr_stream, scale=5)
-    email.attach("code.png", qr_stream.getvalue(), "text/png")
+    email.attach("code.png", qr_stream.getvalue(), "image/png")
     ics_path = Path(settings.BASE_DIR) / ".." / "static" / "hh26invite.ics"
     email.attach_file(str(ics_path), mimetype="text/calendar")
     logger.info("Sending confirmation email", email=app.user.email)
