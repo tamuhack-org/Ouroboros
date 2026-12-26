@@ -3,10 +3,9 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from application.emails import build_waitlist_expired_email
 from application.constants import STATUS_ADMITTED, STATUS_EXPIRED
 from application.models import Application
-from shared.admin_functions import send_mass_html_mail
+from application.tasks import ApplicationEmailKind, bg_dispatch_application_emails
 
 logger = structlog.get_logger()
 
@@ -20,18 +19,13 @@ class Command(BaseCommand):
             confirmation_deadline__lt=now,
         )
 
-        count = unconfirmed.count()
-        logger.info("Going to expire applications", count=count)
-
-        email_tuples = []
+        app_ids = []
 
         with transaction.atomic():
             for app in unconfirmed:
                 app.status = STATUS_EXPIRED
                 app.save()
-                email_tuples.append(build_waitlist_expired_email(app))
+                app_ids.append(str(app.pk))
 
-        if email_tuples:
-            send_mass_html_mail(email_tuples)
-
-        logger.info("All applications successfully expired and notified", count=count)
+        bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.DAY_OF.value)
+        logger.info("Expired applications and enqueued day-of emails", count=len(app_ids))

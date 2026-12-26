@@ -222,30 +222,3 @@ def send_current_application_update(application: Application) -> None:
         send_reminder_email(application)
     elif application.status in {STATUS_CONFIRMED, STATUS_EXPIRED}:
         send_day_of_email(application, is_reminder=True)
-
-
-def build_waitlist_expired_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users whose applications expired (didn't confirm by deadline).
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-expired.html", context)
-    message = html.strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
