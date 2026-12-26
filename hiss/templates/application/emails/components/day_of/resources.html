@@ -1,0 +1,36 @@
+<table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation"
+  style="background-color:#f6f8fa;border:{{ email_border_width }} solid {{ email_inner_border_color }};border-radius:{{ email_corner_radius }};margin:0 0 16px;color:{{ email_accent_color }};">
+  <tbody>
+    <tr>
+      <td>
+        <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+          <tbody>
+            <tr>
+              <td style="padding:16px 24px;border-bottom:{{ email_border_width }} solid {{ email_inner_border_color }}">
+                <strong style="font-weight:{{ email_emphasis_weight }}">{% include "emails/components/link.html" with href="https://tamuhack.org/discord" content="Discord" %}</strong>: day-of announcements and support
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+          <tbody>
+            <tr>
+              <td style="padding:16px 24px;border-bottom:{{ email_border_width }} solid {{ email_inner_border_color }}">
+                <strong style="font-weight:{{ email_emphasis_weight }}">{% include "emails/components/link.html" with href=event_website_url content="Event Website" %}</strong>: schedule and prizes
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+          <tbody>
+            <tr>
+              <td style="padding:16px 24px;">
+                <strong style="font-weight:{{ email_emphasis_weight }}">{% include "emails/components/link.html" with href=event_parking_map_url content="Parking" %}</strong>: {{ event_parking_text }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>

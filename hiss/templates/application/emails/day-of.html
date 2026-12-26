@@ -71,6 +71,16 @@
     </td>
   </tr>
 </table>
+
+<hr style="width:100%;border:none;border-top:{{ email_border_width }} solid {{ email_inner_border_color }};margin:32px 0" />
+
+<h2 style="font-size:20px;font-weight:{{ email_emphasis_weight }};margin:0 0 16px">
+  Resources
+</h2>
+{% include "application/emails/components/day_of/resources.html" %}
+<p style="font-size:{{ email_secondary_font_size }};color:{{ email_secondary_text_color }};margin:0">
+  Need special accommodations? Contact {% include "emails/components/link.html" with href="mailto:"|add:organizer_email content=organizer_email %}
+</p>
 {% endblock %}
 
 {% block footer_message %}
