@@ -1,7 +1,6 @@
 import json
 import os
 from io import BytesIO
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pyqrcode
@@ -158,8 +157,8 @@ def send_day_of_email(
     qr_stream = BytesIO()
     qr_code.png(qr_stream, scale=5)
     email.attach("code.png", qr_stream.getvalue(), "image/png")
-    ics_path = Path(settings.BASE_DIR) / ".." / "static" / "hh26invite.ics"
-    email.attach_file(str(ics_path), mimetype="text/calendar")
+    ics_path = settings.BASE_DIR.parent / "static" / settings.EVENT_ICS_FILENAME
+    email.attach_file(ics_path, mimetype="text/calendar")
     logger.info("Sending confirmation email", email=app.user.email)
     email.send()
 
