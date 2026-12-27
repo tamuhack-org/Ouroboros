@@ -34,6 +34,7 @@ class Command(BaseCommand):
         event.add("dtstart", start)
         event.add("dtend", end)
         event.add("summary", title)
+        event.add("status", "CONFIRMED")
         event.add("description", settings.ICS_EVENT_DESCRIPTION)
         event.add("location", settings.ICS_EVENT_LOCATION)
         event.add("url", settings.EVENT_WEBSITE_URL)
