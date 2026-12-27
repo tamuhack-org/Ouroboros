@@ -6,7 +6,7 @@ from django.urls import reverse_lazy
 from shared import test_case
 from user.models import User
 
-URL_REGEX = r"(?P<url>https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*))"
+ACTIVATION_LINK_PATTERN = r'<a\b[^>]*\bhref="(https?://[^"<>]*/activate/[^"<>]+)"'
 
 
 class EmailVerificationTestCase(test_case.SharedTestCase):
@@ -40,9 +40,10 @@ class EmailVerificationTestCase(test_case.SharedTestCase):
         self.client.post(reverse_lazy("customauth:signup"), self.fields)
         self.assertEqual(len(mail.outbox), 1)
         body, _ = mail.outbox[0].alternatives[0]
-        url, _, _ = re.findall(URL_REGEX, body)[0]
+        links = re.findall(ACTIVATION_LINK_PATTERN, body)
+        self.assertEqual(len(links), 1)
 
-        self.client.get(url)
+        self.client.get(links[0])
 
         user = User.objects.get(email=self.email)
         self.assertTrue(user.is_active)
