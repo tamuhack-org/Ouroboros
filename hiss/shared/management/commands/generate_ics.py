@@ -24,7 +24,7 @@ class Command(BaseCommand):
         calendar.add("calscale", "GREGORIAN")
 
         event = Event()
-        event.add("uid", settings.EVENT_ICS_UID)
+        event.add("uid", settings.ICS_EVENT_UID)
 
         organizer = vCalAddress(f"mailto:{settings.ORGANIZER_EMAIL}")
         organizer.params["CN"] = settings.ORGANIZER_NAME
@@ -34,8 +34,8 @@ class Command(BaseCommand):
         event.add("dtstart", start)
         event.add("dtend", end)
         event.add("summary", title)
-        event.add("description", settings.EVENT_ICS_DESCRIPTION)
-        event.add("location", settings.ICS_LOCATION)
+        event.add("description", settings.ICS_EVENT_DESCRIPTION)
+        event.add("location", settings.ICS_EVENT_LOCATION)
         event.add("url", settings.EVENT_WEBSITE_URL)
 
 
@@ -51,7 +51,7 @@ class Command(BaseCommand):
             last_date=end.date() + timedelta(days=1),
         )
 
-        output_path = settings.BASE_DIR.parent / "static" / settings.EVENT_ICS_FILENAME
+        output_path = settings.BASE_DIR.parent / "static" / settings.ICS_FILENAME
         output_path.write_bytes(calendar.to_ical())
         self.stdout.write(self.style.SUCCESS(f"Generated {output_path}"))
         self.stdout.write(display(calendar))
