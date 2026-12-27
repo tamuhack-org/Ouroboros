@@ -9,6 +9,7 @@ import structlog
 from django.conf import settings
 from django.core import mail
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import html, timezone
 
 from application.constants import (
@@ -52,6 +53,7 @@ def send_approval_email(app: Application) -> None:
         "event_year": settings.EVENT_YEAR,
         "confirmation_deadline": deadline.strftime("%B %-d, %Y"),
         "confirmation_time": deadline.strftime("%-I:%M %p %Z"),
+        "rsvp_url": f"{settings.FRONTEND_URL.rstrip('/')}{reverse('status')}",
         "organizer_email": settings.ORGANIZER_EMAIL,
         "event_date_text": settings.EVENT_DATE_TEXT,
     }
@@ -203,6 +205,7 @@ def send_reminder_email(app: Application) -> None:
         "organizer_email": settings.ORGANIZER_EMAIL,
         "confirmation_deadline": deadline.strftime("%B %-d, %Y"),
         "confirmation_time": deadline.strftime("%-I:%M %p %Z"),
+        "rsvp_url": f"{settings.FRONTEND_URL.rstrip('/')}{reverse('status')}",
         "event_date_text": settings.EVENT_DATE_TEXT,
     }
 
