@@ -39,17 +39,21 @@ class Command(BaseCommand):
         event.add("url", settings.EVENT_WEBSITE_URL)
 
 
+        reminder_offset = timedelta(days=-2)
         reminder = Alarm()
         reminder.add("action", "DISPLAY")
         reminder.add("description", f"{title} begins soon!")
-        reminder.add("trigger", timedelta(days=-2))
+        reminder.add("trigger", reminder_offset)
         event.add_component(reminder)
 
         calendar.add_component(event)
         calendar.add_missing_timezones(
-            first_date=start.date() - timedelta(days=1),
+            first_date=(start + reminder_offset).date() - timedelta(days=1),
             last_date=end.date() + timedelta(days=1),
         )
+        for timezone in calendar.timezones:
+            # RFC 5545 allows COMMENT in observances, but not on VTIMEZONE itself.
+            timezone.pop("COMMENT", None)
 
         output_path = settings.BASE_DIR.parent / "static" / settings.ICS_FILENAME
         output_path.write_bytes(calendar.to_ical())
