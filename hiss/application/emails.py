@@ -1,6 +1,7 @@
 import json
 import os
 from io import BytesIO
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import pyqrcode
@@ -9,6 +10,7 @@ import structlog
 from django.conf import settings
 from django.core import mail
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import html, timezone
 
@@ -124,6 +126,9 @@ def send_day_of_email(
         "hardware_guide_link": settings.HARDWARE_GUIDE_LINK,
         "apple_wallet_url": apple_wallet_pass_url,
         "google_wallet_url": google_wallet_pass_url,
+        "google_wallet_badge_url": urljoin(
+            settings.FRONTEND_URL, static("google-wallet-badge.png")
+        ),
         "meal_group": app.meal_group,
         "event_date_text": settings.EVENT_DATE_TEXT,
         "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,

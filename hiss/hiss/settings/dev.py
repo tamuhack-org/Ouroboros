@@ -3,6 +3,7 @@ from .customization import *  # noqa: F403
 
 SECRET_KEY = "development"
 DEBUG = True
+FRONTEND_URL = FRONTEND_URL or "http://localhost:8000"  # noqa: F405
 # Database
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases
 

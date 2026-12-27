@@ -2,7 +2,7 @@
 
 {% block head_assets %}
   <link rel="preload" as="image" href="https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/images/button-two-line-large.png" />
-  <link rel="preload" as="image" href="https://start.tamuhack.com/static/google-wallet-badge.png" />
+  <link rel="preload" as="image" href="{{ google_wallet_badge_url }}" />
 {% endblock %}
 
 {% partialdef event_track %}<strong style="font-weight:{{ email_emphasis_weight }}">{{ event_name }} {{ event_year }} {% if is_hardware %}Hardware{% else %}Software{% endif %} Track</strong>{% endpartialdef %}
@@ -67,7 +67,7 @@
   </tr>
   <tr>
     <td align="center">
-      <a href="{{ google_wallet_url }}" target="_blank" style="text-decoration:none"><img src="https://start.tamuhack.com/static/google-wallet-badge.png" alt="Add to Google Wallet" height="48" style="display:block;border:0" /></a>
+      <a href="{{ google_wallet_url }}" target="_blank" style="text-decoration:none"><img src="{{ google_wallet_badge_url }}" alt="Add to Google Wallet" height="48" style="display:block;border:0" /></a>
     </td>
   </tr>
 </table>
