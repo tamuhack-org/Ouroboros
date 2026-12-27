@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.utils.text import slugify
 from icalendar import Alarm, Calendar, Event, vCalAddress
 
 
@@ -25,7 +24,7 @@ class Command(BaseCommand):
         calendar.add("calscale", "GREGORIAN")
 
         event = Event()
-        event.add("uid", f"{slugify(title)}-{start:%Y-%m-%d}-chi@tamuhack")
+        event.add("uid", settings.EVENT_ICS_UID)
         event.add("dtstamp", datetime.now(UTC))
         event.add("dtstart", start)
         event.add("dtend", end)

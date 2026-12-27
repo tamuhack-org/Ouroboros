@@ -18,10 +18,15 @@ EVENT_VENUE_NAME = "MSC 2300 (Bethancourt Ballroom)"
 EVENT_VENUE_MAP_URL = "https://maps.app.goo.gl/eXgTUPzZLTje4Z4M9"
 EVENT_PARKING_TEXT = "available for free in Lot 100a."
 EVENT_PARKING_MAP_URL = "https://www.google.com/maps/place/Parking+lot,+College+Station,+TX+77840/@30.605873,-96.3467286,17.54z/data=!4m14!1m7!3m6!1s0x864683a03c5b4def:0xbb4560124f15ffc1!2sLot+100g!8m2!3d30.6051826!4d-96.34475!16s%2Fg%2F11gff80qbf!3m5!1s0x864683a10849e6cd:0x53a1fb2cb9aa06e6!8m2!3d30.6071719!4d-96.3467042!16s%2Fg%2F1hjgjr055?entry=ttu&g_ep=EgoyMDI2MTAxMS4wIKXMDSoASAFQAw%3D%3D"
-# Use the organizer site until an event-specific site and map are available.
 EVENT_WEBSITE_URL = "https://th27.tamuhack.org/"
+
+# ics propreties
 EVENT_ICS_FILENAME = f"{EVENT_NAME.lower()}-{EVENT_YEAR}.ics"
 EVENT_ICS_DESCRIPTION = f"We're excited to see you at {EVENT_NAME} {EVENT_YEAR}!"
+# Keep this UUID for every export of this event. Generate a new one for the next event.
+# run `uv run python -m uuid -u uuid4` to gen uuid
+EVENT_ICS_UID = "eaf7ddd8-49a7-40db-a5f1-921c9e177e62"
+
 HARDWARE_GUIDE_LINK = "https://docs.google.com/document/d/1aj794v-UE4YoFV_9izMiX7exsUFW-l40jjZMBB1Gzvg"
 EVENT_MAP_URL = "https://th27.tamuhack.org/th27-map.png"
 
