@@ -15,7 +15,7 @@ from hiss.settings.customization import EVENT_TIMEZONE
 from .models import Team, TeamStatus
 
 
-def approve(team: Team):
+def approve(team: Team) -> int:
     """Approve every application in the selected team"""
 
     tz = ZoneInfo(EVENT_TIMEZONE)
@@ -42,6 +42,7 @@ def approve(team: Team):
     bg_dispatch_application_emails.enqueue(
         app_ids, ApplicationEmailKind.ACCEPTANCE.value
     )
+    return len(app_ids)
 
 
 class TeamStatusFilter(admin.SimpleListFilter):
@@ -92,8 +93,8 @@ class TeamAdmin(admin.ModelAdmin):
     def response_change(self, request, obj):
         # Brittle reference to the request in hiss/templates/admin/team/team/change_form.html make sure edits there are reflected here
         if "_approve" in request.POST:
-            approve(obj)
-            self.message_user(request, "Team approved.")
+            count = approve(obj)
+            self.message_user(request, f"Team approved. Enqueued {count} email tasks.")
         return super().response_change(request, obj)
 
 

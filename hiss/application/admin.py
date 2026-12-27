@@ -52,9 +52,7 @@ class ApplicationAdminForm(forms.ModelForm):
 
 
 @admin.action(description="Approve Selected Applications")
-def approve(
-    _modeladmin, _request: HttpRequest, queryset: QuerySet[Application]
-) -> None:
+def approve(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Approve selected Applications.
 
     Sets the value of the `approved` field for the selected `Application`s to `True`, creates an RSVP deadline for
@@ -86,10 +84,11 @@ def approve(
     bg_dispatch_application_emails.enqueue(
         app_ids, ApplicationEmailKind.ACCEPTANCE.value
     )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Reject Selected Applications")
-def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) -> None:
+def reject(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Set the value of the `approved` field for the selected `Application`s to `False`."""
     app_ids = []
     with transaction.atomic():
@@ -100,12 +99,11 @@ def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) 
     bg_dispatch_application_emails.enqueue(
         app_ids, ApplicationEmailKind.REJECTION.value
     )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Waitlist Selected Applications")
-def waitlist(
-    _modeladmin, _request: HttpRequest, queryset: QuerySet[Application]
-) -> None:
+def waitlist(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Set the status of selected Applications to waitlisted (expired) and send waitlist emails."""
     app_ids = []
     with transaction.atomic():
@@ -116,6 +114,7 @@ def waitlist(
     bg_dispatch_application_emails.enqueue(
         app_ids, ApplicationEmailKind.MANUAL_WAITLIST.value
     )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Resend Confirmation to Selected Applications")
