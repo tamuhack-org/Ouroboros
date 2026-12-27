@@ -83,7 +83,9 @@ def approve(
         Application.objects.bulk_update(to_update, ["status", "confirmation_deadline"])
 
     app_ids = [str(app.pk) for app in to_update]
-    bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.ACCEPTANCE.value)
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.ACCEPTANCE.value
+    )
 
 
 @admin.action(description="Reject Selected Applications")
@@ -95,7 +97,9 @@ def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) 
             application.status = STATUS_REJECTED
             application.save()
             app_ids.append(str(application.pk))
-    bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.REJECTION.value)
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.REJECTION.value
+    )
 
 
 @admin.action(description="Waitlist Selected Applications")
@@ -210,7 +214,19 @@ class ConfirmationDeadlineProximityFilter(admin.SimpleListFilter):
 
 class ApplicationAdminInline(admin.TabularInline):
     model = Application
-    fields = ("status", "is_captain", "school", "level_of_study", "grad_year", "resume_link", "extra_links", "gender", "race", "misc_short_answer", "age")
+    fields = (
+        "status",
+        "is_captain",
+        "school",
+        "level_of_study",
+        "grad_year",
+        "resume_link",
+        "extra_links",
+        "gender",
+        "race",
+        "misc_short_answer",
+        "age",
+    )
     readonly_fields = fields
     extra = 0
     can_delete = False
@@ -380,8 +396,12 @@ class ApplicationAdmin(admin.ModelAdmin):
         """Render the ad hoc email form."""
         app_ids = request.session.get("ad_hoc_email_app_ids", [])
         if not app_ids:
-            messages.error(request, "No applications selected. Please select applications first.")
-            return HttpResponseRedirect(reverse("admin:application_application_changelist"))
+            messages.error(
+                request, "No applications selected. Please select applications first."
+            )
+            return HttpResponseRedirect(
+                reverse("admin:application_application_changelist")
+            )
 
         context = {
             **self.admin_site.each_context(request),
@@ -397,8 +417,12 @@ class ApplicationAdmin(admin.ModelAdmin):
         """Handle POST: validate and enqueue ad hoc emails."""
         app_ids = request.session.get("ad_hoc_email_app_ids", [])
         if not app_ids:
-            messages.error(request, "No applications selected. Please select applications first.")
-            return HttpResponseRedirect(reverse("admin:application_application_changelist"))
+            messages.error(
+                request, "No applications selected. Please select applications first."
+            )
+            return HttpResponseRedirect(
+                reverse("admin:application_application_changelist")
+            )
 
         subject = request.POST.get("subject", "").strip()
         html_file = request.FILES.get("html_template")
@@ -407,14 +431,17 @@ class ApplicationAdmin(admin.ModelAdmin):
         if not subject:
             return self._render_ad_hoc_email_form(request, error="Subject is required.")
         if not html_file:
-            return self._render_ad_hoc_email_form(request, error="HTML template file is required.")
+            return self._render_ad_hoc_email_form(
+                request, error="HTML template file is required."
+            )
 
         # Read and decode HTML template
         try:
             html_content = html_file.read().decode("utf-8")
         except UnicodeDecodeError:
             return self._render_ad_hoc_email_form(
-                request, error="Invalid file encoding. Please upload a UTF-8 encoded HTML file."
+                request,
+                error="Invalid file encoding. Please upload a UTF-8 encoded HTML file.",
             )
 
         # Validate template syntax

@@ -39,7 +39,9 @@ def approve(team: Team):
         Application.objects.bulk_update(to_update, ["status", "confirmation_deadline"])
 
     app_ids = [str(app.pk) for app in to_update]
-    bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.ACCEPTANCE.value)
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.ACCEPTANCE.value
+    )
 
 
 class TeamStatusFilter(admin.SimpleListFilter):

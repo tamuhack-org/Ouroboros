@@ -166,7 +166,9 @@ class JoinTeamView(mixins.LoginRequiredMixin, views.View):
             raise PermissionDenied(msg)
 
         if team.is_at_max_capacity:
-            message = f"This team has reached the maximum of {MAX_TEAM_CAPACITY} members."
+            message = (
+                f"This team has reached the maximum of {MAX_TEAM_CAPACITY} members."
+            )
             if request.headers.get("Accept") == "application/json":
                 return JsonResponse(
                     {"error": "team_full", "message": message}, status=409

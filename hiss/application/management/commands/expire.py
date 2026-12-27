@@ -27,5 +27,9 @@ class Command(BaseCommand):
                 app.save()
                 app_ids.append(str(app.pk))
 
-        bg_dispatch_application_emails.enqueue(app_ids, ApplicationEmailKind.DAY_OF.value)
-        logger.info("Expired applications and enqueued day-of emails", count=len(app_ids))
+        bg_dispatch_application_emails.enqueue(
+            app_ids, ApplicationEmailKind.DAY_OF.value
+        )
+        logger.info(
+            "Expired applications and enqueued day-of emails", count=len(app_ids)
+        )

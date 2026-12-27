@@ -122,7 +122,9 @@ class ConfirmApplicationView(mixins.LoginRequiredMixin, views.View):
                 "Since the deadline has passed, you'll be moved to the waitlist. Please keep "
                 "an eye on your email for any updates."
             )
-            logger.warning("Application attempted confirm after deadline", app_pk=app.pk)
+            logger.warning(
+                "Application attempted confirm after deadline", app_pk=app.pk
+            )
             raise PermissionDenied(msg)
 
         app.status = STATUS_CONFIRMED

@@ -39,7 +39,6 @@ class Command(BaseCommand):
         event.add("location", settings.ICS_EVENT_LOCATION)
         event.add("url", settings.EVENT_WEBSITE_URL)
 
-
         reminder_offset = timedelta(days=-2)
         reminder = Alarm()
         reminder.add("action", "DISPLAY")
