@@ -3,6 +3,7 @@ from .customization import *  # noqa: F403
 
 SECRET_KEY = "test"
 DEBUG = True
+ENABLE_RANDOM_ADMIT = True
 FRONTEND_URL = FRONTEND_URL or "http://testserver"  # noqa: F405
 
 TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}
