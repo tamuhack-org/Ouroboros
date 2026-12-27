@@ -20,7 +20,7 @@ class Command(BaseCommand):
         end = settings.EVENT_END_DATETIME
 
         calendar = Calendar()
-        calendar.add("prodid", "-//ical.marudot.com//iCal Event Maker")
+        calendar.add("prodid", "-//Ouroboros//NONSGML Event Calendar//EN")
         calendar.add("version", "2.0")
         calendar.add("calscale", "GREGORIAN")
 
