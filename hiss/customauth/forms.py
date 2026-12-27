@@ -1,3 +1,5 @@
+from typing import override
+
 from django import forms
 from django.contrib.auth import forms as auth_forms
 from django.contrib.auth import get_user_model, password_validation
@@ -66,6 +68,9 @@ class PlaceholderPasswordResetForm(auth_forms.PasswordResetForm):
         widget=widgets.EmailInput(attrs={"placeholder": "Email"}), label=""
     )
 
+    # Keep Django's signature so callers can pass all six parameters as defined upstream.
+    # https://github.com/django/django/blob/6.1/django/contrib/auth/forms.py#L394-L402
+    @override
     def send_mail(
         self,
         subject_template_name,
