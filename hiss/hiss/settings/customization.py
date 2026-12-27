@@ -23,6 +23,8 @@ EVENT_WEBSITE_URL = "https://th27.tamuhack.org/"
 # ics propreties
 EVENT_ICS_FILENAME = f"{EVENT_NAME.lower()}-{EVENT_YEAR}.ics"
 EVENT_ICS_DESCRIPTION = f"We're excited to see you at {EVENT_NAME} {EVENT_YEAR}!"
+# Put exact address so it can be hyperlinked on calendars
+ICS_LOCATION = f"{EVENT_VENUE_NAME}, 275 Joe Routt Blvd, College Station, TX 77840"
 # Keep this UUID for every export of this event. Generate a new one for the next event.
 # run `uv run python -m uuid -u uuid4` to gen uuid
 EVENT_ICS_UID = "eaf7ddd8-49a7-40db-a5f1-921c9e177e62"

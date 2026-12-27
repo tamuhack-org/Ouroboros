@@ -30,7 +30,7 @@ class Command(BaseCommand):
         event.add("dtend", end)
         event.add("summary", title)
         event.add("description", settings.EVENT_ICS_DESCRIPTION)
-        event.add("location", settings.EVENT_VENUE_NAME)
+        event.add("location", settings.ICS_LOCATION)
         event.add("url", settings.EVENT_WEBSITE_URL)
 
         organizer = vCalAddress(f"mailto:{settings.ORGANIZER_EMAIL}")
