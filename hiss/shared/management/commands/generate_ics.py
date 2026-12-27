@@ -25,6 +25,11 @@ class Command(BaseCommand):
 
         event = Event()
         event.add("uid", settings.EVENT_ICS_UID)
+
+        organizer = vCalAddress(f"mailto:{settings.ORGANIZER_EMAIL}")
+        organizer.params["CN"] = settings.ORGANIZER_NAME
+        event.add("organizer", organizer)
+
         event.add("dtstamp", datetime.now(UTC))
         event.add("dtstart", start)
         event.add("dtend", end)
@@ -33,15 +38,13 @@ class Command(BaseCommand):
         event.add("location", settings.ICS_LOCATION)
         event.add("url", settings.EVENT_WEBSITE_URL)
 
-        organizer = vCalAddress(f"mailto:{settings.ORGANIZER_EMAIL}")
-        organizer.params["CN"] = settings.ORGANIZER_NAME
-        event.add("organizer", organizer)
 
         reminder = Alarm()
         reminder.add("action", "DISPLAY")
         reminder.add("description", f"{title} begins soon!")
         reminder.add("trigger", timedelta(days=-2))
         event.add_component(reminder)
+
         calendar.add_component(event)
         calendar.add_missing_timezones(
             first_date=start.date() - timedelta(days=1),
