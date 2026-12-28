@@ -141,8 +141,6 @@ def send_day_of_email(
         "event_map_url": settings.EVENT_MAP_URL,
         "event_venue_name": settings.EVENT_VENUE_NAME,
         "event_venue_map_url": settings.EVENT_VENUE_MAP_URL,
-        "event_parking_text": settings.EVENT_PARKING_TEXT,
-        "event_parking_map_url": settings.EVENT_PARKING_MAP_URL,
     }
     logger.debug("Email context", context=context)
     html_msg = render_to_string(email_template, context)
