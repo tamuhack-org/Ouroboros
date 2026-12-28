@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('team', '0004_initial'),
+        ("team", "0004_initial"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='team',
-            name='captain',
+            model_name="team",
+            name="captain",
         ),
     ]

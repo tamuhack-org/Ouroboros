@@ -1,23 +1,21 @@
 # pylint: disable=C0330
 import csv
-from datetime import datetime, timedelta
+from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from address.forms import AddressWidget
 from address.models import AddressField
 from django import forms
-from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.admin.filters import RelatedOnlyFieldListFilter
 from django.db import transaction
 from django.db.models.query import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template import Template, TemplateSyntaxError
-from django.template.loader import render_to_string
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
-from django.utils.html import format_html, strip_tags
+from django.utils.html import format_html
 from django_admin_listfilter_dropdown.filters import (
     ChoiceDropdownFilter,
 )
@@ -34,9 +32,12 @@ from application.models import (
     Application,
     Wave,
 )
-from application.tasks import bg_dispatch_ad_hoc_emails, bg_dispatch_send_update_emails
+from application.tasks import (
+    ApplicationEmailKind,
+    bg_dispatch_ad_hoc_emails,
+    bg_dispatch_application_emails,
+)
 from hiss.settings.customization import EVENT_TIMEZONE
-from shared.admin_functions import send_mass_html_mail
 
 
 class ApplicationAdminForm(forms.ModelForm):
@@ -50,65 +51,8 @@ class ApplicationAdminForm(forms.ModelForm):
         }
 
 
-def build_approval_email(
-    application: Application, confirmation_deadline: datetime
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email data tuple indicating that a user's application has been approved.
-
-    Args:
-        application (Application): The application object containing user
-        details.
-        confirmation_deadline (timezone.datetime): The deadline for
-        the user to confirm their application.
-
-
-    Returns: tuple: A tuple containing the email subject, plain text message,
-    HTML message, from email (None), and a list of recipient email addresses.
-
-    """
-    subject = (
-        f"ACTION REQUIRED: One last step for your {settings.EVENT_NAME} application!"
-    )
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "confirmation_deadline": confirmation_deadline.strftime("%B %-d, %Y"),
-        "confirmation_time": confirmation_deadline.strftime("%-I:%M %p %Z"),
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/approved.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
-
-
-def build_rejection_email(application: Application) -> tuple[str, str, str, None, list[str]]:
-    """Create email indicating a `User` is rejected.
-
-    Return type is (subject, message, html_message, from_email, [to_email])
-    """
-    subject = f"Regarding your {settings.EVENT_NAME} application"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-    }
-    html_message = render_to_string("application/emails/rejected.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
-
-
 @admin.action(description="Approve Selected Applications")
-def approve(
-    _modeladmin, _request: HttpRequest, queryset: QuerySet[Application]
-) -> None:
+def approve(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Approve selected Applications.
 
     Sets the value of the `approved` field for the selected `Application`s to `True`, creates an RSVP deadline for
@@ -125,7 +69,6 @@ def approve(
     apps = queryset.select_related("wave")
 
     to_update = []
-    email_tuples = []
 
     for app in apps:
         deadline = today_end + timedelta(days=app.wave.num_days_to_rsvp)
@@ -133,92 +76,45 @@ def approve(
         app.confirmation_deadline = deadline
 
         to_update.append(app)
-        email_tuples.append(build_approval_email(app, deadline))
 
     with transaction.atomic():
         Application.objects.bulk_update(to_update, ["status", "confirmation_deadline"])
 
-    send_mass_html_mail(email_tuples)
+    app_ids = [str(app.pk) for app in to_update]
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.ACCEPTANCE.value
+    )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Reject Selected Applications")
-def reject(_modeladmin, _request: HttpRequest, queryset: QuerySet[Application]) -> None:
+def reject(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Set the value of the `approved` field for the selected `Application`s to `False`."""
-    email_tuples = []
+    app_ids = []
     with transaction.atomic():
         for application in queryset:
             application.status = STATUS_REJECTED
-            email_tuples.append(build_rejection_email(application))
             application.save()
-    send_mass_html_mail(email_tuples)
-
-
-def build_waitlist_expired_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users whose applications expired (didn't confirm by deadline).
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-expired.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
-
-
-def build_waitlist_manual_email(
-    application: Application,
-) -> tuple[str, str, str, None, list[str]]:
-    """Create an email for users who are manually waitlisted by admin.
-
-    Args:
-        application (Application): The application object containing user details.
-
-    Returns:
-        A tuple representing the email to send.
-    """
-    subject = f"Update/next steps on your {settings.EVENT_NAME} application status"
-
-    context = {
-        "first_name": application.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-    }
-    html_message = render_to_string("application/emails/waitlist-manual.html", context)
-    message = strip_tags(html_message)
-    return subject, message, html_message, None, [application.user.email]
+            app_ids.append(str(application.pk))
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.REJECTION.value
+    )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Waitlist Selected Applications")
-def waitlist(
-    _modeladmin, _request: HttpRequest, queryset: QuerySet[Application]
-) -> None:
+def waitlist(modeladmin, request: HttpRequest, queryset: QuerySet[Application]) -> None:
     """Set the status of selected Applications to waitlisted (expired) and send waitlist emails."""
-    email_tuples = []
+    app_ids = []
     with transaction.atomic():
         for application in queryset:
             application.status = STATUS_EXPIRED
-            email_tuples.append(build_waitlist_manual_email(application))
             application.save()
-    send_mass_html_mail(email_tuples)
+            app_ids.append(str(application.pk))
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.MANUAL_WAITLIST.value
+    )
+    modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
 
 @admin.action(description="Resend Confirmation to Selected Applications")
@@ -230,7 +126,9 @@ def resend_confirmation(
     If the application is still pending, sends a 'still reviewing' email instead.
     """
     app_ids = [str(pk) for pk in queryset.values_list("pk", flat=True)]
-    bg_dispatch_send_update_emails.enqueue(app_ids)
+    bg_dispatch_application_emails.enqueue(
+        app_ids, ApplicationEmailKind.RESEND_UPDATE.value
+    )
 
     modeladmin.message_user(request, f"Enqueued {len(app_ids)} email tasks.")
 
@@ -315,7 +213,19 @@ class ConfirmationDeadlineProximityFilter(admin.SimpleListFilter):
 
 class ApplicationAdminInline(admin.TabularInline):
     model = Application
-    fields = ("status", "is_captain", "school", "level_of_study", "grad_year", "resume_link", "extra_links", "gender", "race", "misc_short_answer", "age")
+    fields = (
+        "status",
+        "is_captain",
+        "school",
+        "level_of_study",
+        "grad_year",
+        "resume_link",
+        "extra_links",
+        "gender",
+        "race",
+        "misc_short_answer",
+        "age",
+    )
     readonly_fields = fields
     extra = 0
     can_delete = False
@@ -485,8 +395,12 @@ class ApplicationAdmin(admin.ModelAdmin):
         """Render the ad hoc email form."""
         app_ids = request.session.get("ad_hoc_email_app_ids", [])
         if not app_ids:
-            messages.error(request, "No applications selected. Please select applications first.")
-            return HttpResponseRedirect(reverse("admin:application_application_changelist"))
+            messages.error(
+                request, "No applications selected. Please select applications first."
+            )
+            return HttpResponseRedirect(
+                reverse("admin:application_application_changelist")
+            )
 
         context = {
             **self.admin_site.each_context(request),
@@ -502,8 +416,12 @@ class ApplicationAdmin(admin.ModelAdmin):
         """Handle POST: validate and enqueue ad hoc emails."""
         app_ids = request.session.get("ad_hoc_email_app_ids", [])
         if not app_ids:
-            messages.error(request, "No applications selected. Please select applications first.")
-            return HttpResponseRedirect(reverse("admin:application_application_changelist"))
+            messages.error(
+                request, "No applications selected. Please select applications first."
+            )
+            return HttpResponseRedirect(
+                reverse("admin:application_application_changelist")
+            )
 
         subject = request.POST.get("subject", "").strip()
         html_file = request.FILES.get("html_template")
@@ -512,14 +430,17 @@ class ApplicationAdmin(admin.ModelAdmin):
         if not subject:
             return self._render_ad_hoc_email_form(request, error="Subject is required.")
         if not html_file:
-            return self._render_ad_hoc_email_form(request, error="HTML template file is required.")
+            return self._render_ad_hoc_email_form(
+                request, error="HTML template file is required."
+            )
 
         # Read and decode HTML template
         try:
             html_content = html_file.read().decode("utf-8")
         except UnicodeDecodeError:
             return self._render_ad_hoc_email_form(
-                request, error="Invalid file encoding. Please upload a UTF-8 encoded HTML file."
+                request,
+                error="Invalid file encoding. Please upload a UTF-8 encoded HTML file.",
             )
 
         # Validate template syntax

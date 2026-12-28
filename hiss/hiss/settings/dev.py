@@ -3,6 +3,8 @@ from .customization import *  # noqa: F403
 
 SECRET_KEY = "development"
 DEBUG = True
+ENABLE_RANDOM_ADMIT = True
+FRONTEND_URL = FRONTEND_URL or "http://localhost:8000"  # noqa: F405
 # Database
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases
 
@@ -50,8 +52,4 @@ AWS_S3_KEY_PREFIX = "dev-resumes"
 DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
 # Use ImmediateBackend for development to run tasks synchronously
-TASKS = {
-    "default": {
-        "BACKEND": "django.tasks.backends.immediate.ImmediateBackend"
-    }
-}
+TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}

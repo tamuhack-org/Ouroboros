@@ -5,7 +5,9 @@ from team import views
 app_name = "team"
 urlpatterns = [
     path("join/", views.JoinTeamView.as_view(), name="join-code"),
-    path("members/<uuid:pk>/promote", views.PromoteMemberView.as_view(), name="promote"),
+    path(
+        "members/<uuid:pk>/promote", views.PromoteMemberView.as_view(), name="promote"
+    ),
     path("", views.MyTeamView.as_view(), name="my-team"),
     path(
         "members/<uuid:pk>/remove",

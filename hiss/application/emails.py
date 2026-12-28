@@ -1,7 +1,7 @@
 import json
 import os
 from io import BytesIO
-from pathlib import Path
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import pyqrcode
@@ -10,15 +10,23 @@ import structlog
 from django.conf import settings
 from django.core import mail
 from django.template.loader import render_to_string
+from django.templatetags.static import static
+from django.urls import reverse
 from django.utils import html, timezone
 
+from application.constants import (
+    STATUS_ADMITTED,
+    STATUS_CONFIRMED,
+    STATUS_EXPIRED,
+    STATUS_PENDING,
+)
 from application.models import Application
 
 logger = structlog.get_logger()
 
 
 def send_creation_email(app: Application) -> None:
-    """Send an email to the user informing them of their newly-created apppplication.
+    """Send an email to the user informing them of their newly-created application.
 
     :param app: The user's newly-created application
     :return: None
@@ -36,19 +44,51 @@ def send_creation_email(app: Application) -> None:
     app.user.send_html_email(template_name, context, subject)
 
 
-def send_confirmation_email(app: Application) -> None:
-    """Send a confirmation email to a user, which contains their QR code as well as additional event information.
+def send_approval_email(app: Application) -> None:
+    deadline = app.confirmation_deadline.astimezone(ZoneInfo(settings.EVENT_TIMEZONE))
+    subject = f"[ACTION REQUIRED] {settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": app.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "confirmation_deadline": deadline.strftime("%B %-d, %Y"),
+        "confirmation_time": deadline.strftime("%-I:%M %p %Z"),
+        "rsvp_url": f"{settings.FRONTEND_URL.rstrip('/')}{reverse('status')}",
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    app.user.send_html_email("application/emails/approved.html", context, subject)
+
+
+def send_rejection_email(app: Application) -> None:
+    subject = f"{settings.EVENT_NAME} Application Update"
+
+    context = {
+        "first_name": app.first_name,
+        "event_name": settings.EVENT_NAME,
+        "organizer_name": settings.ORGANIZER_NAME,
+        "event_year": settings.EVENT_YEAR,
+        "organizer_email": settings.ORGANIZER_EMAIL,
+        "event_date_text": settings.EVENT_DATE_TEXT,
+    }
+    app.user.send_html_email("application/emails/rejected.html", context, subject)
+
+
+def send_day_of_email(
+    app: Application, *, is_reminder: bool = False, manual_waitlist: bool = False
+) -> None:
+    """Send day-of information and a QR code to an applicant.
 
     :param app: The user's application
     :type app: Application
     :return: None
     """
-    subject = f"{settings.EVENT_NAME}: Important Day-of Information!"
-    email_template = "application/emails/confirmed.html"
-
-    if app.status == "E":
-        subject = f"{settings.EVENT_NAME} Waitlist: Important Day-of Information!"
-        email_template = "application/emails/confirmed-waitlist.html"
+    subject = (
+        f"{settings.EVENT_NAME} {settings.EVENT_YEAR}: Important Day-of Information!"
+    )
+    email_template = "application/emails/day-of.html"
 
     # Generate apple wallet
     apple_wallet_pass_url = ""
@@ -72,21 +112,30 @@ def send_confirmation_email(app: Application) -> None:
     except requests.exceptions.RequestException:
         logger.exception("Error generating wallet passes")
 
+    is_confirmed = app.status == STATUS_CONFIRMED
     context = {
         "first_name": app.first_name,
         "event_name": settings.EVENT_NAME,
         "organizer_name": settings.ORGANIZER_NAME,
         "event_year": settings.EVENT_YEAR,
         "organizer_email": settings.ORGANIZER_EMAIL,
+        "is_confirmed": is_confirmed,
+        "is_hardware": app.wares == "HW",
+        "is_reminder": is_reminder,
+        "manual_waitlist": manual_waitlist,
+        "hardware_guide_link": settings.HARDWARE_GUIDE_LINK,
         "apple_wallet_url": apple_wallet_pass_url,
         "google_wallet_url": google_wallet_pass_url,
+        "google_wallet_badge_url": urljoin(
+            settings.FRONTEND_URL, static("google-wallet-badge.png")
+        ),
         "meal_group": app.meal_group,
         "event_date_text": settings.EVENT_DATE_TEXT,
         "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
         "event_checkin": (
-            settings.EVENT_WAITLIST_CHECKIN_DATETIME
-            if app.status == "E"
-            else settings.EVENT_START_DATETIME
+            settings.EVENT_START_DATETIME
+            if is_confirmed
+            else settings.EVENT_WAITLIST_CHECKIN_DATETIME
         ),
         "event_website_url": settings.EVENT_WEBSITE_URL,
         "event_map_url": settings.EVENT_MAP_URL,
@@ -112,93 +161,10 @@ def send_confirmation_email(app: Application) -> None:
     qr_code = pyqrcode.create(qr_content)
     qr_stream = BytesIO()
     qr_code.png(qr_stream, scale=5)
-    email.attach("code.png", qr_stream.getvalue(), "text/png")
-    ics_path = Path(settings.BASE_DIR) / ".." / "static" / "hh26invite.ics"
-    email.attach_file(str(ics_path), mimetype="text/calendar")
+    email.attach("code.png", qr_stream.getvalue(), "image/png")
+    ics_path = settings.BASE_DIR.parent / "static" / settings.ICS_FILENAME
+    email.attach_file(ics_path, mimetype="text/calendar")
     logger.info("Sending confirmation email", email=app.user.email)
-    email.send()
-
-
-def send_hardware_confirmation_email(app: Application) -> None:
-    """Send a confirmation email to a hardware track user, which contains their QR code as well as additional event information.
-
-    :param app: The user's application
-    :type app: Application
-    :return: None
-    """
-    subject = f"{settings.EVENT_NAME}: Important Day-of Information!"
-    email_template = "application/emails/confirmed-hardware.html"
-
-    if app.status == "E":
-        subject = f"{settings.EVENT_NAME} Waitlist: Important Day-of Information!"
-        email_template = "application/emails/confirmed-waitlist.html"
-
-    # Generate apple wallet
-    apple_wallet_pass_url = ""
-    google_wallet_pass_url = ""
-    try:
-        r = requests.post(
-            os.environ.get("APPLE_WALLET_GEN_URL"),
-            json={
-                "email": app.user.email,
-                "meal_group": app.meal_group,
-                "first_name": app.first_name,
-                "last_name": app.last_name,
-            },
-            headers={"X-API-Key": os.environ.get("APPLE_WALLET_SECRET_KEY")},
-            timeout=10,
-        )
-        response_data = r.json()
-        apple_wallet_pass_url = response_data.get("apple_url", "")
-        google_wallet_pass_url = response_data.get("google_url", "")
-        logger.info("Wallet generation response", response=response_data)
-    except requests.exceptions.RequestException:
-        logger.exception("Error generating wallet passes")
-
-    context = {
-        "first_name": app.first_name,
-        "event_name": settings.EVENT_NAME,
-        "organizer_name": settings.ORGANIZER_NAME,
-        "event_year": settings.EVENT_YEAR,
-        "organizer_email": settings.ORGANIZER_EMAIL,
-        "apple_wallet_url": apple_wallet_pass_url,
-        "google_wallet_url": google_wallet_pass_url,
-        "meal_group": app.meal_group,
-        "event_date_text": settings.EVENT_DATE_TEXT,
-        "event_waitlist_checkin": settings.EVENT_WAITLIST_CHECKIN_DATETIME,
-        "event_checkin": (
-            settings.EVENT_WAITLIST_CHECKIN_DATETIME
-            if app.status == "E"
-            else settings.EVENT_START_DATETIME
-        ),
-        "event_website_url": settings.EVENT_WEBSITE_URL,
-        "event_map_url": settings.EVENT_MAP_URL,
-        "event_venue_name": settings.EVENT_VENUE_NAME,
-        "event_venue_map_url": settings.EVENT_VENUE_MAP_URL,
-    }
-    logger.debug("Email context", context=context)
-    html_msg = render_to_string(email_template, context)
-    msg = html.strip_tags(html_msg)
-    email = mail.EmailMultiAlternatives(
-        subject, msg, from_email=None, to=[app.user.email]
-    )
-    email.attach_alternative(html_msg, "text/html")
-
-    qr_content = json.dumps(
-        {
-            "first_name": app.first_name,
-            "last_name": app.last_name,
-            "email": app.user.email,
-            "university": app.school.name,
-        }
-    )
-    qr_code = pyqrcode.create(qr_content)
-    qr_stream = BytesIO()
-    qr_code.png(qr_stream, scale=5)
-    email.attach("code.png", qr_stream.getvalue(), "text/png")
-    ics_path = Path(settings.BASE_DIR) / ".." / "static" / "hh26invite.ics"
-    email.attach_file(str(ics_path), mimetype="text/calendar")
-    logger.info("Sending hardware confirmation email", email=app.user.email)
     email.send()
 
 
@@ -242,7 +208,22 @@ def send_reminder_email(app: Application) -> None:
         "organizer_email": settings.ORGANIZER_EMAIL,
         "confirmation_deadline": deadline.strftime("%B %-d, %Y"),
         "confirmation_time": deadline.strftime("%-I:%M %p %Z"),
+        "rsvp_url": f"{settings.FRONTEND_URL.rstrip('/')}{reverse('status')}",
         "event_date_text": settings.EVENT_DATE_TEXT,
     }
 
     app.user.send_html_email(template_name, context, subject)
+
+
+def send_current_application_update(application: Application) -> None:
+    logger.info(
+        "Sending update email",
+        application_id=application.pk,
+        status=application.status,
+    )
+    if application.status == STATUS_PENDING:
+        send_still_reviewing_email(application)
+    elif application.status == STATUS_ADMITTED:
+        send_reminder_email(application)
+    elif application.status in {STATUS_CONFIRMED, STATUS_EXPIRED}:
+        send_day_of_email(application, is_reminder=True)

@@ -1,0 +1,88 @@
+{% extends "emails/base.html" %}
+
+{% block head_assets %}
+  <link rel="preload" as="image" href="https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/images/button-two-line-large.png" />
+  <link rel="preload" as="image" href="{{ google_wallet_badge_url }}" />
+{% endblock %}
+
+{% partialdef event_track %}<strong style="font-weight:{{ email_emphasis_weight }}">{{ event_name }} {{ event_year }} {% if is_hardware %}Hardware{% else %}Software{% endif %} Track</strong>{% endpartialdef %}
+
+{% block title %}{{ event_name }} {{ event_year }} Day-of Info{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px">
+  Howdy {{ first_name }}!
+</p>
+
+{% if is_confirmed %}
+  <p style="margin:0 0 16px">
+    {% if is_reminder %}Once again, we're{% else %}We're{% endif %}
+    so excited to have you join the {% partial event_track %}! Here's what you need to know.
+  </p>
+{% else %}
+  <p style="margin:0 0 16px">
+    {% if is_reminder %}
+    Once again, you are currently on the <strong style="font-weight:{{ email_emphasis_weight }}">waitlist</strong> for the {% partial event_track %}.
+    {% elif manual_waitlist %}
+    Thank you for applying to the {% partial event_track %}. Unfortunately, due to capacity constraints we can't offer you a guaranteed spot, but we'd love to offer you a place on our <strong style="font-weight:{{ email_emphasis_weight }}">waitlist</strong>.
+    {% else %}
+    Unfortunately, we didn't receive your RSVP by the deadline for the {% partial event_track %}. To ensure we can accommodate as many hackers as possible, we've released your guaranteed spot to another applicant, and you've been automatically moved to our <strong style="font-weight:{{ email_emphasis_weight }}">waitlist</strong>.
+    {% endif %}
+  </p>
+  <p style="margin:0 0 16px">
+  Spots may open up on the day of the event. We'll begin admitting waitlisted applicants at <strong style="font-weight:{{ email_emphasis_weight }}">{{ event_waitlist_checkin|date:"g:i A" }}</strong> on a first-come, first-serve basis through a separate waitlist line, so we recommend arriving early.
+  </p>
+{% endif %}
+
+{% if is_hardware %}
+  <p style="margin:0 0 16px">
+  As a reminder, hardware is a <strong style="font-weight:{{ email_emphasis_weight }}">week-long</strong> hackathon. For more information, please refer to the Hardware Track Guide below.
+  </p>
+  {% include "emails/components/link_button.html" with href=hardware_guide_link content="View Hardware Guide" %}
+{% endif %}
+
+{% include "application/emails/components/day_of/info.html" %}
+
+{% if is_confirmed or is_hardware %}
+  {% include "application/emails/components/day_of/checkin_note.html" %}
+{% endif %}
+
+<h2 style="font-size:20px;font-weight:{{ email_emphasis_weight }};margin:0 0 16px">
+  Check-in Requirements
+</h2>
+<p style="margin:0 0 16px">
+  {% if is_confirmed %}Bring your{% else %}If you plan to try for a spot, please bring your{% endif %}
+  <strong style="font-weight:{{ email_emphasis_weight }}">QR code</strong> (attached to this email)
+  and your <strong style="font-weight:{{ email_emphasis_weight }}">{% if event_name == "TAMUhack" %}school{% else %}TAMU{% endif %} ID</strong>
+  {% if is_hardware %}to both hardware checkout and hackathon check-in{% else %}to hackathon check-in{% endif %}.
+</p>
+<p style="font-size:{{ email_secondary_font_size }};color:{{ email_secondary_text_color }};margin:0 0 16px">
+  You can also save your check-in pass to your digital wallet.
+</p>
+<table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+  <tr>
+    <td align="center" style="padding-bottom:12px">
+      <a href="{{ apple_wallet_url }}" target="_blank" style="text-decoration:none"><img src="https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/images/button-two-line-large.png" alt="Add to Apple Wallet" height="48" style="display:block;border:0" /></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="{{ google_wallet_url }}" target="_blank" style="text-decoration:none"><img src="{{ google_wallet_badge_url }}" alt="Add to Google Wallet" height="48" style="display:block;border:0" /></a>
+    </td>
+  </tr>
+</table>
+
+<hr style="width:100%;border:none;border-top:{{ email_border_width }} solid {{ email_inner_border_color }};margin:32px 0" />
+
+<h2 style="font-size:20px;font-weight:{{ email_emphasis_weight }};margin:0 0 16px">
+  Resources
+</h2>
+{% include "application/emails/components/day_of/resources.html" %}
+<p style="font-size:{{ email_secondary_font_size }};color:{{ email_secondary_text_color }};margin:0">
+  Need special accommodations? Contact {% include "emails/components/link.html" with href="mailto:"|add:organizer_email content=organizer_email %}
+</p>
+{% endblock %}
+
+{% block footer_message %}
+  {% if is_confirmed %}We can't wait to see you there!{% else %}We hope to see you there!{% endif %}
+{% endblock %}

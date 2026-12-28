@@ -19,10 +19,9 @@ from django.urls import reverse_lazy
 # Ex: BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_URL = os.environ.get("FRONTEND_URL")
 # Base Pathname for Obos (when not being hosted at root)
-BASE_PATHNAME = (
-    os.environ.get("BASE_PATHNAME") or ""
-)
+BASE_PATHNAME = os.environ.get("BASE_PATHNAME") or ""
 BASE_PATHNAME_REGEX = BASE_PATHNAME + r"/$"
 
 if len(BASE_PATHNAME) > 0:

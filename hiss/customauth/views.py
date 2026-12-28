@@ -7,7 +7,7 @@ from django.contrib.sites import shortcuts as site_shortcuts
 from django.contrib.sites.requests import RequestSite
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views import generic
@@ -20,15 +20,20 @@ logger = structlog.get_logger()
 
 
 def send_confirmation_email(curr_domain: RequestSite, user: User) -> None:
-    subject = "Confirm your email address!"
+    subject = "Activate your TAMUhack account"
     template_name = "registration/emails/activate.html"
+    activation_path = reverse(
+        "customauth:activate",
+        kwargs={
+            "uidb64": urlsafe_base64_encode(force_bytes(user.pk)),
+            "token": email_confirmation_generator.make_token(user),
+        },
+    )
+
+    activation_url = f"https://{curr_domain.domain}{activation_path}"
     context = {
-        "user": user,
-        "domain": curr_domain,
-        "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-        "token": email_confirmation_generator.make_token(user),
-        "event_name": settings.EVENT_NAME,
         "organizer_name": settings.ORGANIZER_NAME,
+        "activation_url": activation_url,
     }
     user.send_html_email(template_name, context, subject)
 

@@ -5,21 +5,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('application', '0041_application_team'),
-        ('team', '0005_remove_team_captain'),
+        ("application", "0041_application_team"),
+        ("team", "0005_remove_team_captain"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='application',
-            name='is_captain',
+            model_name="application",
+            name="is_captain",
             field=models.BooleanField(default=False),
         ),
         migrations.AddConstraint(
-            model_name='application',
-            constraint=models.UniqueConstraint(condition=models.Q(('is_captain', True)), fields=('team',), name='unique_team_captain'),
+            model_name="application",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("is_captain", True)),
+                fields=("team",),
+                name="unique_team_captain",
+            ),
         ),
     ]
