@@ -19,6 +19,10 @@ EVENT_VENUE_MAP_URL = "https://maps.app.goo.gl/eXgTUPzZLTje4Z4M9"
 # Update parking text and URLs based on availability in the resources partial in application/emails/components/day_of/resources.html
 EVENT_WEBSITE_URL = "https://th27.tamuhack.org/"
 
+# generate a new ics file every event using the script after configuring
+# the following variables
+# uv run hiss/manage.py generate_ics
+
 # ics propreties
 ICS_FILENAME = f"{EVENT_NAME.lower()}-{EVENT_YEAR}.ics"
 ICS_EVENT_DESCRIPTION = f"We're excited to see you at {EVENT_NAME} {EVENT_YEAR}!"
